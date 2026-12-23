@@ -1,3 +1,4 @@
+
 name: Build AlHawary Payroll APK
 
 on:
@@ -29,8 +30,24 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Align Java and Kotlin JVM targets
+        run: |
+          cat > /tmp/align-jvm.gradle <<'EOF'
+          allprojects {
+              afterEvaluate {
+                  tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
+                      sourceCompatibility = '17'
+                      targetCompatibility = '17'
+                  }
+                  tasks.matching { it.name.toLowerCase().contains('kotlin') && it.hasProperty('kotlinOptions') }.configureEach {
+                      kotlinOptions.jvmTarget = '17'
+                  }
+              }
+          }
+          EOF
+
       - name: Build APK
-        run: gradle assembleDebug
+        run: gradle --init-script /tmp/align-jvm.gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
