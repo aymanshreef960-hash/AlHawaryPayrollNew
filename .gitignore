@@ -1,7 +1,1 @@
-.gradle/
-build/
-*/build/
-local.properties
-.idea/
-*.iml
-.DS_Store
+run: gradle assembleDebug -Pkotlin.jvm.target.validation.mode=warning
