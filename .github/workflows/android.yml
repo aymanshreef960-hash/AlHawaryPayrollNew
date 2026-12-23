@@ -1,7 +1,50 @@
+name: Android APK Build
 
-      - name: Align Java and Kotlin JVM targets
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract Android project
         run: |
-          cat > /tmp/align-jvm.gradle <<'EOF'
+          unzip -q AlHawaryPayrollNew_Project.zip -d "$RUNNER_TEMP/android-project"
+          PROJECT_DIR="$(find "$RUNNER_TEMP/android-project" -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit | xargs -r dirname)"
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "Could not find settings.gradle or settings.gradle.kts in the project ZIP."
+            find "$RUNNER_TEMP/android-project" -maxdepth 5 -type f -print
+            exit 1
+          fi
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Android project found at: $PROJECT_DIR"
+          ls -la "$PROJECT_DIR"
+
+      - name: Align Java compilation with JVM 17
+        run: |
+          cat > "$RUNNER_TEMP/align-jvm.gradle" <<'EOF'
           gradle.projectsEvaluated {
               allprojects {
                   tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
@@ -11,4 +54,21 @@
               }
           }
           EOF
-      
+
+      - name: Build debug APK
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          if [ -f ./gradlew ]; then
+            chmod +x ./gradlew
+            ./gradlew --no-daemon --stacktrace --init-script "$RUNNER_TEMP/align-jvm.gradle" assembleDebug
+          else
+            gradle --no-daemon --stacktrace --init-script "$RUNNER_TEMP/align-jvm.gradle" assembleDebug
+          fi
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AlHawaryPayrollNew-debug-apk
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
