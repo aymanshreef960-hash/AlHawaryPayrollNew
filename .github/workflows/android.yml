@@ -1,10 +1,8 @@
-name: Build Al Hawary Payroll Android APK
+name: Build Al Hawary Payroll Standalone APK
 
 on:
   push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+    branches: [standalone-apk]
   workflow_dispatch:
 
 permissions:
@@ -12,7 +10,7 @@ permissions:
 
 jobs:
   build:
-    name: Build debug APK
+    name: Build installable standalone APK
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -26,14 +24,14 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Verify original app asset
+      - name: Verify app asset
         run: test -s app/src/main/assets/index.html
-      - name: Build debug APK
+      - name: Build signed installable debug APK
         run: gradle --no-daemon --stacktrace assembleDebug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: AlHawaryPayroll-debug-apk
+          name: AlHawary-Standalone-Installable-APK
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
