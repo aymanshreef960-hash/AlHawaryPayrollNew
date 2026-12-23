@@ -24,8 +24,14 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Prepare launcher logo
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          mkdir -p app/src/main/res/drawable-nodpi
+          rsvg-convert -w 512 -h 512 app/src/main/assets/logo.svg -o app/src/main/res/drawable-nodpi/launcher_logo.png
       - name: Verify app asset
-        run: test -s app/src/main/assets/index.html
+        run: test -s app/src/main/assets/index.html && test -s app/src/main/assets/logo.svg
       - name: Build signed installable debug APK
         run: gradle --no-daemon --stacktrace assembleDebug
       - name: Upload APK
