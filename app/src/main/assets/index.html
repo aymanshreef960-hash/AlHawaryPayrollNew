@@ -28,7 +28,7 @@ function listWorkers(){let q=($('filter').value||'').toLowerCase();$('workerRows
 function edit(id){let w=db.workers.find(x=>x.id===id);['id','name','phone','code','job','wage','rate','rating','nationalId','start','notes'].forEach(k=>$(k==='id'?'eid':k).value=w[k]??'');show('workers')}
 function hasDraftActivity(){return db.workers.some(w=>(rows[w.id]||[]).some(x=>x&&(x.s!=='لم يسجل'||(+x.h||0)>0))||(+adjustments[w.id]?.repay||0)>0||(+adjustments[w.id]?.deduction||0)>0||!!paidState[w.id]?.done)}
 function freshWeek(){if(hasDraftActivity()&&!saveWeek(true))return;rows={};adjustments={};paidState={};db.workers.forEach(w=>{rows[w.id]=D.map(()=>({s:'لم يسجل',h:0}));adjustments[w.id]={repay:0,deduction:0}});$('weekPick').value='';drawWeek();if(!persistDraft())alert('لم يتم حفظ مسودة الأسبوع الجديد؛ لا تغلق التطبيق قبل تصدير نسخة احتياطية.')}
-function calc(w,a){let d=0,h=0;(a||[]).forEach(x=>{d+=x.s==='كامل'?1:(x.s==='خصم نصف'||x.s==='نصف مع الانصراف')?.5:x.s==='إضافة نصف'?1.5:0;h+=x.s==='لم يسجل'?0:(+x.h||0)});return {d,h,day:d*w.wage,ot:h*w.rate,total:d*w.wage+h*w.rate}}
+function calc(w,a){let d=0,h=0;(a||[]).forEach(x=>{let worked=['كامل','خصم نصف','نصف مع الانصراف','إضافة نصف'].includes(x.s);d+=x.s==='كامل'?1:(x.s==='خصم نصف'||x.s==='نصف مع الانصراف')?.5:x.s==='إضافة نصف'?1.5:0;if(worked)h+=Math.max(0,Math.min(12,Number(x.h)||0))});return {d,h,day:d*(Number(w.wage)||0),ot:h*(Number(w.rate)||0),total:d*(Number(w.wage)||0)+h*(Number(w.rate)||0)}}
 function drawWeek(){
  db.workers.forEach(w=>{rows[w.id]??=D.map(()=>({s:'لم يسجل',h:0}));adjustments[w.id]??={repay:0,deduction:0}});
  $('attendanceCards').innerHTML=db.workers.length?db.workers.map(w=>{
@@ -40,7 +40,7 @@ function drawWeek(){
 const dayStates=['لم يسجل','حضور كامل','غياب','نصف يوم - خصم نصف','نصف يوم مع الانصراف','نصف يوم زيادة (+1/2)'];
 let choiceTarget=null;
 function openDayChoices(id,i){choiceTarget={id,i,type:'day'};$('choiceTitle').textContent='اختر حالة '+D[i];$('choiceOptions').innerHTML=dayStates.map((v,n)=>`<button type="button" class="${rows[id][i].s===v?'selected':'alt'}" onclick="chooseDayState(${n})">${v}</button>`).join('')+`<button type="button" class="alt" onclick="chooseDayState(-1)">مسح الحالة / إلغاء</button>`;$('choiceModal').classList.remove('hide')}
-function chooseDayState(n){if(!choiceTarget)return;let {id,i}=choiceTarget;rows[id][i].s=n<0?'لم يسجل':(['لم يسجل','كامل','غياب','خصم نصف','نصف مع الانصراف','إضافة نصف'][n]);closeChoices();drawWeek();persistDraft()}
+function chooseDayState(n){if(!choiceTarget)return;let {id,i}=choiceTarget;rows[id][i].s=n<0?'لم يسجل':(['لم يسجل','كامل','غياب','خصم نصف','نصف مع الانصراف','إضافة نصف'][n]);if(['لم يسجل','غياب'].includes(rows[id][i].s))rows[id][i].h=0;closeChoices();drawWeek();persistDraft()}
 function openHourChoices(id,i){choiceTarget={id,i,type:'hours'};$('choiceTitle').textContent='اختر ساعات السهر - '+D[i];let current=+rows[id][i].h||0;$('choiceOptions').innerHTML=Array.from({length:12},(_,n)=>n+1).map(n=>`<button type="button" class="${current===n?'selected':'alt'}" onclick="chooseHours(${n})">${n} ${n===1?'ساعة':'ساعات'}</button>`).join('')+`<button type="button" class="alt" onclick="chooseHours(0)">إلغاء السهر (0)</button>`;$('choiceModal').classList.remove('hide')}
 function chooseHours(n){if(!choiceTarget)return;let {id,i}=choiceTarget;rows[id][i].h=n;closeChoices();drawWeek();persistDraft()}
 function closeChoices(){ $('choiceModal').classList.add('hide');choiceTarget=null}
