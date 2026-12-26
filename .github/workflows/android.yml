@@ -28,6 +28,16 @@ jobs:
           gradle-version: '8.9'
       - name: Verify original app asset
         run: test -s app/src/main/assets/index.html
+      - name: Check embedded JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          import re
+          html = open('app/src/main/assets/index.html', encoding='utf-8').read()
+          scripts = re.findall(r'<script>(.*?)</script>', html, re.S)
+          assert scripts, 'No inline application script found'
+          open('/tmp/alhawary-app.js', 'w', encoding='utf-8').write('\n'.join(scripts))
+          PY
+          node --check /tmp/alhawary-app.js
       - name: Build debug APK
         run: gradle --no-daemon --stacktrace assembleDebug
       - name: Upload APK
