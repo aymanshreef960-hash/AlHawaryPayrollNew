@@ -62,6 +62,16 @@ jobs:
           db.weeks[0].repayRequested.W1 = 0; db.weeks[0].adjustments.W1.repay = 0; rebuild();
           if (db.advances[0].paid !== 700) throw new Error('double-counting protection failed');
           console.log('Advance ledger tests passed');
+          const hashStart = script.indexOf('function checksumText(value){');
+          const hashEnd = script.indexOf('function onNativeFileSaved', hashStart);
+          if (hashStart < 0 || hashEnd < 0) throw new Error('backup checksum function missing');
+          const checksum = new Function(script.slice(hashStart, hashEnd)+'; return checksumText;')();
+          const sample = {format:'alhawary-backup-v3',db:{workers:[{id:'W1',name:'Worker'}],weeks:[],advances:[]}};
+          const original = JSON.stringify(sample), digest = checksum(original);
+          if (checksum(JSON.stringify(sample)) !== digest) throw new Error('backup checksum roundtrip failed');
+          sample.db.workers[0].name = 'Changed';
+          if (checksum(JSON.stringify(sample)) === digest) throw new Error('backup tamper check failed');
+          console.log('Backup integrity tests passed');
           NODE
       - name: Build debug APK
         run: gradle --no-daemon --stacktrace assembleDebug
