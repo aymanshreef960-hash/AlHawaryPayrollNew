@@ -16,7 +16,7 @@ body{font-family:Tahoma,Arial;margin:0;background:#f2f5f7;color:#183044}header{b
 <div id="choiceModal" class="choice-overlay hide" onclick="if(event.target===this)closeChoices()"><div class="choice-panel"><div class="choice-head"><strong id="choiceTitle">اختيار الحالة</strong><button type="button" class="alt" onclick="closeChoices()">إغلاق</button></div><div id="choiceOptions" class="choice-options"></div></div></div>
 <script>
 const appStorage={
- getItem(k){try{if(window.AndroidBridge&&typeof window.AndroidBridge.getStoredValue==='function')return window.AndroidBridge.getStoredValue(String(k));}catch(e){}return window.localStorage.getItem(k)},
+ getItem(k){try{if(window.AndroidBridge&&typeof window.AndroidBridge.getStoredValue==='function'){const v=window.AndroidBridge.getStoredValue(String(k));if(v!==null&&v!==undefined)return v;}}catch(e){}return window.localStorage.getItem(k)},
  setItem(k,v){if(window.AndroidBridge&&typeof window.AndroidBridge.setStoredValue==='function'){if(!window.AndroidBridge.setStoredValue(String(k),String(v)))throw new Error('تعذر حفظ البيانات في قاعدة بيانات الهاتف');return}window.localStorage.setItem(k,v)},
  removeItem(k){if(window.AndroidBridge&&typeof window.AndroidBridge.removeStoredValue==='function'){window.AndroidBridge.removeStoredValue(String(k));return}window.localStorage.removeItem(k)}
 };
