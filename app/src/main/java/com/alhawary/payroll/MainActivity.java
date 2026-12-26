@@ -31,6 +31,7 @@ public class MainActivity extends Activity {
     super.onCreate(state);
     storageDb = openOrCreateDatabase("alhawary_data.db", MODE_PRIVATE, null);
     storageDb.execSQL("CREATE TABLE IF NOT EXISTS app_kv (k TEXT PRIMARY KEY NOT NULL, v TEXT NOT NULL)");
+    storageDb.execSQL("CREATE TABLE IF NOT EXISTS app_kv_chunks (k TEXT NOT NULL, part INTEGER NOT NULL, v TEXT NOT NULL, PRIMARY KEY(k, part))");
     web = new WebView(this);
     WebSettings settings = web.getSettings();
     settings.setJavaScriptEnabled(true);
@@ -54,22 +55,72 @@ public class MainActivity extends Activity {
   }
 
   private class BackupBridge {
-    @JavascriptInterface public synchronized String getStoredValue(String key) {
+    private static final int STORAGE_CHUNK_CHARS = 120000;
+    private String readChunks(String key) {
+      Cursor c = null;
+      StringBuilder out = new StringBuilder();
+      try {
+        c = storageDb.rawQuery("SELECT v FROM app_kv_chunks WHERE k=? ORDER BY part", new String[]{key});
+        if (!c.moveToFirst()) return null;
+        do { out.append(c.getString(0)); } while (c.moveToNext());
+        return out.toString();
+      } finally { if (c != null) c.close(); }
+    }
+    private String readLegacyInPieces(String key) {
       Cursor c = null;
       try {
-        c = storageDb.rawQuery("SELECT v FROM app_kv WHERE k=?", new String[]{key});
-        return c.moveToFirst() ? c.getString(0) : null;
-      } catch (Exception e) { return null; }
-      finally { if (c != null) c.close(); }
+        c = storageDb.rawQuery("SELECT length(v) FROM app_kv WHERE k=?", new String[]{key});
+        if (!c.moveToFirst()) return null;
+        int length = c.getInt(0);
+        StringBuilder out = new StringBuilder(length);
+        c.close(); c = null;
+        for (int start = 1; start <= length; start += STORAGE_CHUNK_CHARS) {
+          int count = Math.min(STORAGE_CHUNK_CHARS, length - start + 1);
+          c = storageDb.rawQuery("SELECT substr(v, ?, ?) FROM app_kv WHERE k=?",
+              new String[]{String.valueOf(start), String.valueOf(count), key});
+          if (!c.moveToFirst()) throw new IllegalStateException("تعذر قراءة جزء من البيانات القديمة");
+          out.append(c.getString(0));
+          c.close(); c = null;
+        }
+        return out.toString();
+      } finally { if (c != null) c.close(); }
+    }
+    @JavascriptInterface public synchronized String getStoredValue(String key) {
+      try {
+        String value = readChunks(key);
+        if (value != null) return value;
+        value = readLegacyInPieces(key);
+        if (value != null) {
+          // Migrate the legacy oversized row without deleting it until chunk verification succeeds.
+          if (writeChunks(key, value)) storageDb.delete("app_kv", "k=?", new String[]{key});
+        }
+        return value;
+      } catch (Exception e) {
+        lastStorageError = e.getClass().getSimpleName() + ": " + String.valueOf(e.getMessage());
+        return null;
+      }
+    }
+    private boolean writeChunks(String key, String value) {
+      storageDb.beginTransaction();
+      try {
+        storageDb.delete("app_kv_chunks", "k=?", new String[]{key});
+        int part = 0;
+        for (int start = 0; start < value.length(); start += STORAGE_CHUNK_CHARS) {
+          String piece = value.substring(start, Math.min(value.length(), start + STORAGE_CHUNK_CHARS));
+          storageDb.execSQL("INSERT INTO app_kv_chunks(k,part,v) VALUES(?,?,?)",
+              new Object[]{key, part++, piece});
+        }
+        storageDb.setTransactionSuccessful();
+      } finally { storageDb.endTransaction(); }
+      String check = readChunks(key);
+      return value.equals(check);
     }
     @JavascriptInterface public synchronized boolean setStoredValue(String key, String value) {
       try {
         if (storageDb == null || !storageDb.isOpen()) throw new IllegalStateException("قاعدة بيانات الهاتف غير مفتوحة");
-        storageDb.execSQL("INSERT OR REPLACE INTO app_kv(k,v) VALUES(?,?)", new Object[]{key, value});
-        Cursor check = storageDb.rawQuery("SELECT v FROM app_kv WHERE k=?", new String[]{key});
-        try {
-          if (!check.moveToFirst() || !value.equals(check.getString(0))) throw new IllegalStateException("لم يتم التحقق من حفظ البيانات بعد الكتابة");
-        } finally { check.close(); }
+        if (value == null) value = "";
+        if (!writeChunks(key, value)) throw new IllegalStateException("لم يتم التحقق من اكتمال حفظ أجزاء البيانات");
+        storageDb.delete("app_kv", "k=?", new String[]{key});
         lastStorageError = "";
         return true;
       } catch (Exception e) {
