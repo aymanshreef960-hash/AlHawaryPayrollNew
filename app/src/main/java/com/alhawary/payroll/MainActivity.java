@@ -11,11 +11,14 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.WebSettings;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
   private WebView web;
+  private SQLiteDatabase storageDb;
   private ValueCallback<Uri[]> fileCallback;
   private static final int FILE_CHOOSER = 4102;
   private static final int CREATE_BACKUP = 4103;
@@ -25,6 +28,8 @@ public class MainActivity extends Activity {
 
   @Override public void onCreate(Bundle state) {
     super.onCreate(state);
+    storageDb = openOrCreateDatabase("alhawary_data.db", MODE_PRIVATE, null);
+    storageDb.execSQL("CREATE TABLE IF NOT EXISTS app_kv (k TEXT PRIMARY KEY NOT NULL, v TEXT NOT NULL)");
     web = new WebView(this);
     WebSettings settings = web.getSettings();
     settings.setJavaScriptEnabled(true);
@@ -48,6 +53,25 @@ public class MainActivity extends Activity {
   }
 
   private class BackupBridge {
+    @JavascriptInterface public synchronized String getStoredValue(String key) {
+      Cursor c = null;
+      try {
+        c = storageDb.rawQuery("SELECT v FROM app_kv WHERE k=?", new String[]{key});
+        return c.moveToFirst() ? c.getString(0) : null;
+      } catch (Exception e) { return null; }
+      finally { if (c != null) c.close(); }
+    }
+    @JavascriptInterface public synchronized boolean setStoredValue(String key, String value) {
+      try {
+        android.content.ContentValues values = new android.content.ContentValues();
+        values.put("k", key); values.put("v", value);
+        return storageDb.insertWithOnConflict("app_kv", null, values, SQLiteDatabase.CONFLICT_REPLACE) != -1;
+      } catch (Exception e) { return false; }
+    }
+    @JavascriptInterface public synchronized void removeStoredValue(String key) {
+      try { storageDb.delete("app_kv", "k=?", new String[]{key}); } catch (Exception ignored) {}
+    }
+
     @JavascriptInterface public void saveTextFile(String filename, String content) {
       if (content == null) return;
       requestSave(filename, content.getBytes(StandardCharsets.UTF_8), "application/json");
