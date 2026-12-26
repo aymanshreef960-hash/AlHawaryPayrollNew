@@ -4,10 +4,10 @@ android {
     namespace 'com.alhawary.payroll'
     compileSdk 35
     defaultConfig {
-        applicationId 'com.alhawary.payroll.year2027v2'
+        applicationId 'com.alhawary.payroll.year2027v3'
         minSdk 23
         targetSdk 35
-        versionCode 2
-        versionName '1.1.0'
+        versionCode 3
+        versionName '1.2.0'
     }
 }
