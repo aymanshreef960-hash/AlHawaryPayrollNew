@@ -105,10 +105,14 @@ public class MainActivity extends Activity {
       try {
         storageDb.delete("app_kv_chunks", "k=?", new String[]{key});
         int part = 0;
-        for (int start = 0; start < value.length(); start += STORAGE_CHUNK_CHARS) {
-          String piece = value.substring(start, Math.min(value.length(), start + STORAGE_CHUNK_CHARS));
-          storageDb.execSQL("INSERT INTO app_kv_chunks(k,part,v) VALUES(?,?,?)",
-              new Object[]{key, part++, piece});
+        if (value.length() == 0) {
+          storageDb.execSQL("INSERT INTO app_kv_chunks(k,part,v) VALUES(?,?,?)", new Object[]{key, 0, ""});
+        } else {
+          for (int start = 0; start < value.length(); start += STORAGE_CHUNK_CHARS) {
+            String piece = value.substring(start, Math.min(value.length(), start + STORAGE_CHUNK_CHARS));
+            storageDb.execSQL("INSERT INTO app_kv_chunks(k,part,v) VALUES(?,?,?)",
+                new Object[]{key, part++, piece});
+          }
         }
         storageDb.setTransactionSuccessful();
       } finally { storageDb.endTransaction(); }
@@ -134,13 +138,13 @@ public class MainActivity extends Activity {
     @JavascriptInterface public synchronized String getStorageStatus() {
       try {
         if (storageDb == null || !storageDb.isOpen()) return "قاعدة بيانات الهاتف غير متاحة";
-        Cursor c = storageDb.rawQuery("SELECT COUNT(*) FROM app_kv", null);
-        try { c.moveToFirst(); return "SQLite جاهزة؛ عدد سجلات التخزين: " + c.getInt(0); }
+        Cursor c = storageDb.rawQuery("SELECT (SELECT COUNT(*) FROM app_kv) + (SELECT COUNT(DISTINCT k) FROM app_kv_chunks)", null);
+        try { c.moveToFirst(); return "SQLite جاهزة؛ عدد مفاتيح التخزين: " + c.getInt(0); }
         finally { c.close(); }
       } catch (Exception e) { return "خطأ SQLite: " + e.getMessage(); }
     }
     @JavascriptInterface public synchronized void removeStoredValue(String key) {
-      try { storageDb.delete("app_kv", "k=?", new String[]{key}); } catch (Exception ignored) {}
+      try { storageDb.delete("app_kv", "k=?", new String[]{key}); storageDb.delete("app_kv_chunks", "k=?", new String[]{key}); } catch (Exception ignored) {}
     }
 
     @JavascriptInterface public void saveTextFile(String filename, String content) {
