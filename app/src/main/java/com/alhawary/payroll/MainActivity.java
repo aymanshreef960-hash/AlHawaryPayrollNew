@@ -25,6 +25,7 @@ public class MainActivity extends Activity {
   private byte[] pendingBytes;
   private String pendingName = "نسخة_بيانات_الهواري.json";
   private String pendingMime = "application/json";
+  private volatile String lastStorageError = "";
 
   @Override public void onCreate(Bundle state) {
     super.onCreate(state);
@@ -63,10 +64,29 @@ public class MainActivity extends Activity {
     }
     @JavascriptInterface public synchronized boolean setStoredValue(String key, String value) {
       try {
-        android.content.ContentValues values = new android.content.ContentValues();
-        values.put("k", key); values.put("v", value);
-        return storageDb.insertWithOnConflict("app_kv", null, values, SQLiteDatabase.CONFLICT_REPLACE) != -1;
-      } catch (Exception e) { return false; }
+        if (storageDb == null || !storageDb.isOpen()) throw new IllegalStateException("قاعدة بيانات الهاتف غير مفتوحة");
+        storageDb.execSQL("INSERT OR REPLACE INTO app_kv(k,v) VALUES(?,?)", new Object[]{key, value});
+        Cursor check = storageDb.rawQuery("SELECT v FROM app_kv WHERE k=?", new String[]{key});
+        try {
+          if (!check.moveToFirst() || !value.equals(check.getString(0))) throw new IllegalStateException("لم يتم التحقق من حفظ البيانات بعد الكتابة");
+        } finally { check.close(); }
+        lastStorageError = "";
+        return true;
+      } catch (Exception e) {
+        lastStorageError = e.getClass().getSimpleName() + ": " + String.valueOf(e.getMessage());
+        return false;
+      }
+    }
+    @JavascriptInterface public synchronized String getLastStorageError() {
+      return lastStorageError;
+    }
+    @JavascriptInterface public synchronized String getStorageStatus() {
+      try {
+        if (storageDb == null || !storageDb.isOpen()) return "قاعدة بيانات الهاتف غير متاحة";
+        Cursor c = storageDb.rawQuery("SELECT COUNT(*) FROM app_kv", null);
+        try { c.moveToFirst(); return "SQLite جاهزة؛ عدد سجلات التخزين: " + c.getInt(0); }
+        finally { c.close(); }
+      } catch (Exception e) { return "خطأ SQLite: " + e.getMessage(); }
     }
     @JavascriptInterface public synchronized void removeStoredValue(String key) {
       try { storageDb.delete("app_kv", "k=?", new String[]{key}); } catch (Exception ignored) {}
