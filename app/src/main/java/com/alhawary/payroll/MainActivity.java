@@ -11,6 +11,9 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.WebSettings;
+import android.print.PrintManager;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintAttributes;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import java.io.OutputStream;
@@ -39,7 +42,15 @@ public class MainActivity extends Activity {
     settings.setAllowFileAccess(true);
     settings.setDatabaseEnabled(true);
     web.addJavascriptInterface(new BackupBridge(), "AndroidBridge");
-    web.setWebViewClient(new WebViewClient());
+    web.setWebViewClient(new WebViewClient() {
+      @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
+        if (url != null && (url.startsWith("https://wa.me/") || url.startsWith("https://api.whatsapp.com/"))) {
+          try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); return true; }
+          catch (Exception e) { runOnUiThread(() -> android.widget.Toast.makeText(MainActivity.this, "تعذر فتح واتساب", android.widget.Toast.LENGTH_LONG).show()); return true; }
+        }
+        return false;
+      }
+    });
     web.setWebChromeClient(new WebChromeClient() {
       @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
         if (fileCallback != null) fileCallback.onReceiveValue(null);
@@ -55,6 +66,28 @@ public class MainActivity extends Activity {
   }
 
   private class BackupBridge {
+    @JavascriptInterface public void printHtml(String html) {
+      if (html == null || html.trim().isEmpty()) return;
+      runOnUiThread(() -> {
+        try {
+          PrintManager pm = (PrintManager) getSystemService(PRINT_SERVICE);
+          WebView pw = new WebView(MainActivity.this);
+          pw.getSettings().setJavaScriptEnabled(false);
+          pw.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView view, String url) {
+              PrintDocumentAdapter adapter = view.createPrintDocumentAdapter("كشف_الهواري");
+              pm.print("كشف الهواري", adapter, new PrintAttributes.Builder()
+                .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                .setResolution(new PrintAttributes.Resolution("alhawary", "طباعة", 300, 300))
+                .setMinMargins(PrintAttributes.Margins.NO_MARGINS).build());
+            }
+          });
+          pw.loadDataWithBaseURL("file:///android_asset/", html, "text/html", "UTF-8", null);
+        } catch (Exception e) {
+          android.widget.Toast.makeText(MainActivity.this, "تعذر فتح الطباعة: " + e.getMessage(), android.widget.Toast.LENGTH_LONG).show();
+        }
+      });
+    }
     @JavascriptInterface public boolean openExternalUrl(String url) {
       if (url == null || !url.matches("https://wa\\.me/[0-9]{8,15}(\\?text=.*)?")) return false;
       try {
