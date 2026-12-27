@@ -55,6 +55,15 @@ public class MainActivity extends Activity {
   }
 
   private class BackupBridge {
+    @JavascriptInterface public boolean openExternalUrl(String url) {
+      if (url == null || !url.matches("https://wa\\.me/[0-9]{8,15}(\\?text=.*)?")) return false;
+      try {
+        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+        intent.addCategory(Intent.CATEGORY_BROWSABLE);
+        startActivity(intent);
+        return true;
+      } catch (Exception e) { return false; }
+    }
     private static final int STORAGE_CHUNK_CHARS = 120000;
     private String readChunks(String key) {
       Cursor c = null;
