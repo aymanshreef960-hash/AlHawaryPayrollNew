@@ -1,4 +1,5 @@
 name: Build Al Hawary Payroll Android APK
+# Rebuild after final blue launcher icon and app version update
 
 on:
   push:
