@@ -93,7 +93,7 @@ function normalizeWhatsAppPhone(value){
 }
 function openWhatsAppChat(rawPhone,message){
  let phone=normalizeWhatsAppPhone(rawPhone);
- if(!phone){alert('رقم الهاتف غير صالح لواتساب. راجع الرقم في بيانات العامل واكتبه بالمفتاح الدولي إذا كان من خارج مصر.');return false}
+ if(!phone){alert('رقم الهاتف غير صحيح. اكتب رقم الموبايل المصري فقط مثل 01012345678، أو استخدم مفتاح الدولة للأرقام غير المصرية.');return false}
  let url='https://wa.me/'+phone+'?text='+encodeURIComponent(message||'');
  try{if(window.AndroidBridge&&typeof window.AndroidBridge.openExternalUrl==='function'&&window.AndroidBridge.openExternalUrl(url))return true}catch(e){}
  try{let tab=window.open(url,'_blank');if(tab)return true}catch(e){}
@@ -102,8 +102,8 @@ function openWhatsAppChat(rawPhone,message){
 function sendCurrentWorkerWhatsApp(workerId,useOther=false){
  let w=db.workers.find(x=>x.id===workerId);if(!w)return;
  let start=$('ws').value||'أسبوع غير محدد',end=$('we').value||'',c=calc(w,rows[workerId]||[]),adj=adjustments[workerId]||{},net=Math.max(0,c.total-(adj.repay||0)-(adj.deduction||0));
- let raw=useOther?prompt('أدخل رقم واتساب مع مفتاح الدولة، مثال مصر: 2010xxxxxxx', ''):String(w.phone||'');if(raw===null)return;
- let phone=normalizeWhatsAppPhone(raw);if(!phone){alert('رقم واتساب غير صحيح. راجع رقم العامل أو أدخل رقمًا صحيحًا بالمفتاح الدولي.');return}
+ let raw=useOther?prompt('اكتب رقم الهاتف المصري فقط، مثال: 01012345678. سيضيف البرنامج مفتاح مصر تلقائيًا.', ''):String(w.phone||'');if(raw===null)return;
+ let phone=normalizeWhatsAppPhone(raw);if(!phone){alert('رقم واتساب غير صحيح. اكتب الرقم المصري فقط مثل 01012345678؛ مفتاح مصر يُضاف تلقائيًا.');return}
  let days=(rows[workerId]||[]).map((x,i)=>D[i]+': '+x.s+(+x.h?'، سهر '+x.h+' ساعة':'')).join('\n');
  let msg='كشف حضور ومستحقات العامل: '+w.name+'\nالأسبوع: '+start+' إلى '+end+'\n'+days+'\nإجمالي الأيام: '+c.d+'\nساعات السهر: '+c.h+'\nأجر الأيام: '+c.day+' جنيه\nأجر السهر: '+c.ot+' جنيه\nسداد سلفة: '+(adj.repay||0)+' جنيه\nخصم يدوي: '+(adj.deduction||0)+' جنيه\nصافي المستحق: '+net+' جنيه';
  openWhatsAppChat(phone,msg);
