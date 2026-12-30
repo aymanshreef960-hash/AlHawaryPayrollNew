@@ -14,36 +14,21 @@ body.cloud-supervisor main>nav,body.cloud-supervisor main>section{display:none!i
 </style><header><img id="companyLogo" alt="شعار الهواري"><h2>برنامج إدارة العمال والحضور والمرتبات</h2>عدد عمال مفتوح — حساب أسبوعي — سجل تاريخي محفوظ</header><main>
 
 <section id="cloudPanel">
-<h3>الدخول إلى تطبيق الهواري</h3>
-<p class="note">دخول صاحب العمل بالبريد ورمز رقمي. دخول العامل برقم الهاتف والكود الوظيفي دون SMS أو تأكيد هاتف.</p>
-<div class="cloud-actions">
-<button type="button" onclick="cloudSetMode('owner')">صاحب العمل</button>
-<button type="button" onclick="cloudSetMode('employee')">العامل / المشرف</button>
-</div>
+<h3>ربط جهاز المالك مرة واحدة</h3>
+<p class="note">هذا التطبيق مخصص لصاحب العمل فقط. اربط هاتفك والتابلت مرة واحدة بالبريد نفسه؛ بعد نجاح الربط تبقى الجلسة محفوظة ولا نطلب رمزًا عند كل فتح.</p>
 <div class="cloud-grid">
-<label id="ownerEmailLabel">البريد الإلكتروني لصاحب العمل<input id="cloudEmail" type="email" autocomplete="username" placeholder="البريد الإلكتروني"></label>
-<label id="ownerOtpLabel">رمز البريد الإلكتروني<input id="cloudEmailOtp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="رمز من 6 أرقام" maxlength="6"></label>
-<label id="employeePhoneLabel" class="hide">رقم الهاتف المصري<input id="cloudPhone" type="tel" inputmode="numeric" autocomplete="username" placeholder="01227809040" maxlength="13"></label>
-<label id="employeeCodeLabel" class="hide">الكود الوظيفي (كلمة المرور)<input id="cloudEmployeeCode" type="password" autocomplete="current-password" placeholder="اكتب الكود الوظيفي"></label>
-<label>اسم الشركة (لصاحب العمل فقط)<input id="cloudCompany" value="الهواري"></label>
+<label id="ownerEmailLabel">بريد المالك الإلكتروني<input id="cloudEmail" type="email" autocomplete="username" placeholder="aymanshreef0@gmail.com"></label>
+<label id="ownerOtpLabel">رمز الربط لمرة واحدة<input id="cloudEmailOtp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="أدخل الرمز المرسل إلى بريدك" maxlength="6"></label>
+<label>اسم الشركة<input id="cloudCompany" value="الهواري"></label>
 </div>
 <div class="cloud-actions">
-<button id="sendOwnerOtp" type="button" onclick="cloudSendEmailOtp()">إرسال رمز إلى البريد</button>
-<button id="verifyOwnerOtp" type="button" onclick="cloudVerifyEmailOtp()">تأكيد رمز البريد</button>
+<button id="sendOwnerOtp" type="button" onclick="cloudSendEmailOtp()">إرسال رمز الربط</button>
+<button id="verifyOwnerOtp" type="button" onclick="cloudVerifyEmailOtp()">تأكيد وربط هذا الجهاز</button>
 <button id="createOwnerCompany" type="button" onclick="cloudCreateOwnerCompany()">إنشاء شركة المالك</button>
-<button id="employeeLoginBtn" class="hide" type="button" onclick="cloudEmployeeLogin()">دخول العامل</button>
-<button type="button" class="alt" onclick="cloudSignOut()">تسجيل الخروج</button>
 </div>
-<p class="note">لا نطلب رقم هاتف لتأكيد الحساب. رقم العامل يستخدم للدخول فقط، والكود الوظيفي هو كلمة مروره. يجب أن يكون العامل مسجلًا في قاعدة بيانات الشركة.</p>
-<div id="cloudStatus" role="status">اختر نوع الحساب للبدء.</div>
-<section id="cloudMemberAdmin" class="hide">
-<h4>إدارة حسابات العاملين</h4>
-<p class="note">يمكنك إيقاف حساب العامل من قائمة الحسابات. العامل الموقوف لا يستطيع إعادة تفعيل نفسه.</p>
-<div class="cloud-actions"><button type="button" onclick="cloudRefreshMembers()">تحديث قائمة العاملين</button></div>
-<div id="cloudMembers"></div>
+<div id="cloudStatus" role="status">اربط الجهاز الأول ببريد المالك. كرر الربط مرة واحدة على التابلت.</div>
 </section>
-</section>
-<div id="cloudBlocker">هذا الحساب ليس حساب المالك. تم إيقاف واجهة المرتبات على هذا الجهاز لحماية الأجور والإجماليات المالية. شاشة المشرف التشغيلية ستُضاف بشكل منفصل قبل تفعيل حسابات المشرفين.</div>
+<div id="cloudBlocker" class="hide"></div>
 <nav><button onclick="show('dash')">الرئيسية</button><button onclick="show('workers')">بيانات العمال</button><button onclick="show('week')">تسجيل الحضور الأسبوعي</button><button onclick="show('find')">البحث وسجل العامل</button><button onclick="show('advances')">السلف والخصومات</button><button onclick="show('backup')">النسخ الاحتياطي</button><button onclick="show('settings')">الإعدادات والشعار</button></nav>
 <section id="dash" class="home-dashboard"><div class="home-welcome"><div><span class="home-kicker">AL HAWARY • WORKFORCE MANAGEMENT</span><h2>لوحة تحكم الهواري</h2><p>إدارة العمال والحضور والمرتبات من مكان واحد</p></div><div class="home-mark">الهواري</div></div><h3>ملخص آخر أسبوع محفوظ</h3><div class="stats home-stats"><div class="stat"><span>إجمالي العمال</span><b id="nworkers">0</b></div><div class="stat"><span>أيام العمل</span><b id="ndays">0</b></div><div class="stat"><span>ساعات السهر</span><b id="nhours">0</b></div><div class="stat"><span>إجمالي القبض</span><b id="npay">0 ج</b></div></div><h3 class="home-section-title">الوصول السريع</h3><div class="home-actions"><button onclick="show('week')"><strong>تسجيل الحضور والغياب</strong><small>الحضور اليومي وساعات السهر</small></button><button onclick="show('workers')"><strong>إدارة بيانات العمال</strong><small>إضافة وتعديل بيانات العمال</small></button><button onclick="show('find')"><strong>البحث وملف العامل</strong><small>الحضور والسجل السابق</small></button><button onclick="show('advances')"><strong>السلف والخصومات</strong><small>تسجيل السلف ومتابعة السداد</small></button><button onclick="show('backup')"><strong>النسخ الاحتياطي</strong><small>تصدير واستعادة البيانات</small></button><button onclick="show('settings')"><strong>الإعدادات والشعار</strong><small>إدارة هوية الشركة</small></button></div><p class="note">تُحفظ بيانات التطبيق على الهاتف. احتفظ بنسخة احتياطية دورية، خصوصًا قبل نقل البيانات إلى جهاز أو نسخة تطبيق أخرى.</p></section>
 <section id="workers" class="hide"><h3 id="workerFormTop">بيانات العامل</h3><input type="hidden" id="eid"><div class="grid">
@@ -239,7 +224,7 @@ async function downloadSheet(targetId,fileName){
   if(!members||members.length===0){
    cloudRole=null;cloudCompanyId=null;
    document.body.classList.remove('cloud-supervisor');
-   cloudStatus('هذا الحساب غير مربوط بالشركة. إذا كنت صاحب العمل اضغط «إنشاء شركة المالك». إذا كنت موظفًا اطلب من صاحب العمل إرسال دعوة إلى رقم هاتفك المؤكد.');
+   cloudStatus('تم ربط البريد بهذا الجهاز. لا توجد شركة مالك بعد؛ اضغط «إنشاء شركة المالك» لإعداد مساحة الهواري.');
    return;
   }else{
    cloudCompanyId=members[0].company_id;cloudRole=members[0].role;
@@ -250,9 +235,8 @@ async function downloadSheet(targetId,fileName){
    return;
   }
   document.body.classList.remove('cloud-supervisor');
-  const adminPanel=document.getElementById('cloudMemberAdmin');if(adminPanel)adminPanel.classList.remove('hide');
-  cloudStatus('تم التحقق من حساب صاحب العمل والاتصال بالشركة السحابية. المزامنة الشاملة للعمال والحضور والسلف والمرتبات ما زالت قيد الاستكمال؛ لم يتم رفع أو استبدال بيانات الجهاز.');
-  setTimeout(()=>cloudRefreshMembers(),0);
+  const panel=document.getElementById('cloudPanel');if(panel)panel.classList.add('hide');
+  cloudStatus('تم ربط جهاز المالك. جلسة هذا الجهاز محفوظة. ملاحظة: مزامنة سجلات العمال والحضور والسلف والمرتبات بين الجهازين لم تكتمل بعد.');
   }finally{membershipLoading=false}
  }
  window.cloudLoginMode='owner';
@@ -292,7 +276,7 @@ async function downloadSheet(targetId,fileName){
   const {data:company,error}=await cloudClient.from('companies').insert({name,created_by:cloudUser.id}).select('id').single();
   if(error)return cloudStatus('تعذر إنشاء الشركة: '+error.message);
   await cloudLoadMembership();
-  if(cloudRole==='owner'){cloudStatus('تم إنشاء حساب صاحب العمل وربط الشركة بالسحابة.');cloudRefreshMembers();}
+  if(cloudRole==='owner'){cloudStatus('تم إنشاء شركة الهواري وربط حساب المالك.');}
  };
  window.cloudCreateInvite=async function(){
   if(!cloudClient||cloudRole!=='owner'||!cloudCompanyId)return cloudStatus('إدارة الموظفين متاحة لصاحب العمل فقط.');
