@@ -18,13 +18,18 @@ body.cloud-supervisor main>nav,body.cloud-supervisor main>section{display:none!i
 <div class="cloud-grid">
 <label>البريد الإلكتروني<input id="cloudEmail" type="email" autocomplete="username" placeholder="البريد الإلكتروني"></label>
 <label>كلمة المرور<input id="cloudPassword" type="password" autocomplete="current-password" minlength="8" placeholder="٨ أحرف على الأقل"></label>
+<label>رقم الهاتف المصري<input id="cloudPhone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="01xxxxxxxxx" maxlength="13"></label>
+<label>رمز التأكيد SMS<input id="cloudPhoneOtp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="أدخل الرمز المكوّن من 6 أرقام" maxlength="6"></label>
 <label>اسم الشركة (لإنشاء حساب المالك)<input id="cloudCompany" value="الهواري"></label>
 </div>
 <div class="cloud-actions">
-<button type="button" onclick="cloudSignUp()">إنشاء حساب المالك</button>
-<button type="button" onclick="cloudSignIn()">تسجيل الدخول</button>
+<button type="button" onclick="cloudSignUp()">إنشاء حساب المالك بالبريد</button>
+<button type="button" onclick="cloudSignIn()">تسجيل الدخول بالبريد</button>
+<button type="button" onclick="cloudSendPhoneOtp()">إرسال رمز للهاتف</button>
+<button type="button" onclick="cloudVerifyPhoneOtp()">تأكيد الرمز والدخول</button>
 <button type="button" class="alt" onclick="cloudSignOut()">تسجيل الخروج</button>
 </div>
+<p class="note">مصر +20 تلقائيًا: اكتب رقمك المحلي مثل 01012345678 دون إضافة كود الدولة. تسجيل الهاتف يحتاج تفعيل مزوّد SMS في إعدادات الخادم.</p>
 <div id="cloudStatus" role="status">التطبيق يعمل محليًا حاليًا. سجّل حساب المالك لربطه بالخادم السحابي.</div>
 </section>
 <div id="cloudBlocker">هذا الحساب ليس حساب المالك. تم إيقاف واجهة المرتبات على هذا الجهاز لحماية الأجور والإجماليات المالية. شاشة المشرف التشغيلية ستُضاف بشكل منفصل قبل تفعيل حسابات المشرفين.</div>
@@ -257,6 +262,37 @@ async function downloadSheet(targetId,fileName){
   const {data,error}=await cloudClient.auth.signInWithPassword({email,password});
   if(error){cloudStatus('تعذر تسجيل الدخول: '+error.message);return}
   cloudUser=data.user;
+ };
+ function egyptianPhone(){
+  let raw=(document.getElementById('cloudPhone')?.value||'').replace(/[\\s()-]/g,'');
+  if(raw.startsWith('+20'))raw=raw.slice(3);
+  else if(raw.startsWith('0020'))raw=raw.slice(4);
+  else if(raw.startsWith('20')&&raw.length===12)raw=raw.slice(2);
+  raw=raw.replace(/[^0-9]/g,'');
+  if(/^0?1[0125][0-9]{8}$/.test(raw)){
+   if(raw.startsWith('0'))raw=raw.slice(1);
+   return '+20'+raw;
+  }
+  return null;
+ }
+ window.cloudSendPhoneOtp=async function(){
+  if(!cloudClient){cloudStatus('الاتصال السحابي غير جاهز. تحقق من الإنترنت.');return}
+  const phone=egyptianPhone();
+  if(!phone){cloudStatus('أدخل رقم هاتف مصري صحيحًا: 01xxxxxxxxx.');return}
+  cloudStatus('جارٍ إرسال رمز التأكيد إلى '+phone+'...');
+  const {error}=await cloudClient.auth.signInWithOtp({phone,options:{shouldCreateUser:true,data:{contact_email:(document.getElementById('cloudEmail')?.value||'').trim()}}});
+  if(error){cloudStatus('تعذر إرسال الرمز. تحقق من تفعيل SMS وإعداد مزوّد الرسائل في الخادم: '+error.message);return}
+  cloudStatus('تم طلب إرسال رمز SMS إلى '+phone+'. أدخل الرمز المكوّن من 6 أرقام لتأكيد الدخول.');
+ };
+ window.cloudVerifyPhoneOtp=async function(){
+  if(!cloudClient){cloudStatus('الاتصال السحابي غير جاهز.');return}
+  const phone=egyptianPhone(),token=(document.getElementById('cloudPhoneOtp')?.value||'').replace(/\\D/g,'');
+  if(!phone||!/^\\d{6}$/.test(token)){cloudStatus('تحقق من رقم الهاتف وأدخل رمز التأكيد المكوّن من 6 أرقام.');return}
+  cloudStatus('جارٍ التحقق من رمز الهاتف...');
+  const {data,error}=await cloudClient.auth.verifyOtp({phone,token,type:'sms'});
+  if(error){cloudStatus('فشل تأكيد الهاتف: '+error.message);return}
+  cloudUser=data.user||data.session?.user||null;
+  if(cloudUser)await cloudLoadMembership();
  };
  window.cloudSignOut=async function(){
   if(!cloudClient)return;
