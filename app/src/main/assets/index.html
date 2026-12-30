@@ -97,7 +97,7 @@ function printPayrollSummary(){totals();if(!db.workers.length){alert('لا يو�
 (function(){
  const CLOUD_URL='https://sjrtzoqixqtznjfekmtp.supabase.co';
  const CLOUD_KEY='sb_publishable_bZXaMXV22-KdQHvUYWbyKQ_6tm35q7O';
- let cloudClient=null,cloudUser=null,cloudRole=null,cloudCompanyId=null;
+ let cloudClient=null,cloudUser=null,cloudRole=null,cloudCompanyId=null,membershipLoading=false;
  const cloudStatus=(msg)=>{const el=document.getElementById('cloudStatus');if(el)el.textContent=msg};
  const cloudStorage={
   getItem:(k)=>appStorage.getItem(k),
@@ -119,7 +119,9 @@ function printPayrollSummary(){totals();if(!db.workers.length){alert('لا يو�
   });
  }
  async function cloudLoadMembership(){
-  if(!cloudClient||!cloudUser)return;
+  if(!cloudClient||!cloudUser||membershipLoading)return;
+  membershipLoading=true;
+  try{
   cloudStatus('تم تسجيل الدخول. جارٍ التحقق من صلاحية الحساب...');
   const {data:members,error}=await cloudClient.from('company_members').select('company_id,role,active').eq('user_id',cloudUser.id).eq('active',true);
   if(error){cloudStatus('فشل التحقق من صلاحية الشركة: '+error.message);return}
@@ -140,6 +142,7 @@ function printPayrollSummary(){totals();if(!db.workers.length){alert('لا يو�
   }
   document.body.classList.remove('cloud-supervisor');
   cloudStatus('متصل بالسحابة — حساب المالك: '+cloudUser.email+' — الشركة: '+cloudCompanyId+'. لم يبدأ نقل البيانات المحلية بعد؛ بياناتك لم تُرفع أو تُستبدل.');
+  }finally{membershipLoading=false}
  }
  window.cloudSignUp=async function(){
   if(!cloudClient){cloudStatus('الاتصال السحابي غير جاهز. تحقق من الإنترنت.');return}
@@ -148,7 +151,7 @@ function printPayrollSummary(){totals();if(!db.workers.length){alert('لا يو�
   cloudStatus('جارٍ إنشاء الحساب...');
   const {data,error}=await cloudClient.auth.signUp({email,password});
   if(error){cloudStatus('تعذر إنشاء الحساب: '+error.message);return}
-  if(data.session){cloudUser=data.user;await cloudLoadMembership()}
+  if(data.session){cloudUser=data.user}
   else cloudStatus('تم إرسال طلب التسجيل. افتح رسالة التأكيد في بريدك الإلكتروني، ثم ارجع للتطبيق وسجّل الدخول. لم تُنشأ الشركة حتى يتم تأكيد الحساب.');
  };
  window.cloudSignIn=async function(){
@@ -158,7 +161,7 @@ function printPayrollSummary(){totals();if(!db.workers.length){alert('لا يو�
   cloudStatus('جارٍ تسجيل الدخول...');
   const {data,error}=await cloudClient.auth.signInWithPassword({email,password});
   if(error){cloudStatus('تعذر تسجيل الدخول: '+error.message);return}
-  cloudUser=data.user;await cloudLoadMembership();
+  cloudUser=data.user;
  };
  window.cloudSignOut=async function(){
   if(!cloudClient)return;
