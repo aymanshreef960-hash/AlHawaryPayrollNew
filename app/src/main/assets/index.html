@@ -257,7 +257,9 @@ async function downloadSheet(targetId,fileName){
    return;
   }
   document.body.classList.remove('cloud-supervisor');
-  cloudStatus('متصل بالسحابة — حساب المالك: '+cloudUser.email+' — الشركة: '+cloudCompanyId+'. لم يبدأ نقل البيانات المحلية بعد؛ بياناتك لم تُرفع أو تُستبدل.');
+  const adminPanel=document.getElementById('cloudMemberAdmin');if(adminPanel)adminPanel.classList.remove('hide');
+  cloudStatus('تم التحقق من حساب صاحب العمل والاتصال بالشركة السحابية. المزامنة الشاملة للعمال والحضور والسلف والمرتبات ما زالت قيد الاستكمال؛ لم يتم رفع أو استبدال بيانات الجهاز.');
+  setTimeout(()=>cloudRefreshMembers(),0);
   }finally{membershipLoading=false}
  }
  window.cloudLoginMode='owner';
