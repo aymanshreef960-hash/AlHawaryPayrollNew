@@ -14,23 +14,41 @@ body.cloud-supervisor main>nav,body.cloud-supervisor main>section{display:none!i
 </style><header><img id="companyLogo" alt="شعار الهواري"><h2>برنامج إدارة العمال والحضور والمرتبات</h2>عدد عمال مفتوح — حساب أسبوعي — سجل تاريخي محفوظ</header><main>
 
 <section id="cloudPanel">
-<h3>الحساب والمزامنة السحابية</h3>
+<h3>الدخول إلى تطبيق الهواري</h3>
+<p class="note">اختر نوع الحساب أولًا. لا يتم إنشاء شركة تلقائيًا لأي حساب غير مصرح به.</p>
+<div class="cloud-actions">
+<button type="button" onclick="cloudSetMode('owner')">صاحب العمل</button>
+<button type="button" onclick="cloudSetMode('employee')">الموظف</button>
+</div>
 <div class="cloud-grid">
-<label>البريد الإلكتروني<input id="cloudEmail" type="email" autocomplete="username" placeholder="البريد الإلكتروني"></label>
-<label>كلمة المرور<input id="cloudPassword" type="password" autocomplete="current-password" minlength="8" placeholder="٨ أحرف على الأقل"></label>
-<label>رقم الهاتف المصري<input id="cloudPhone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="01xxxxxxxxx" maxlength="13"></label>
-<label>رمز التأكيد SMS<input id="cloudPhoneOtp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="أدخل الرمز المكوّن من 6 أرقام" maxlength="6"></label>
-<label>اسم الشركة (لإنشاء حساب المالك)<input id="cloudCompany" value="الهواري"></label>
+<label>البريد الإلكتروني لصاحب العمل<input id="cloudEmail" type="email" autocomplete="username" placeholder="البريد الإلكتروني"></label>
+<label>رمز البريد الإلكتروني<input id="cloudEmailOtp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="رمز من 6 أرقام" maxlength="6"></label>
+<label>رقم الهاتف المصري<input id="cloudPhone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="01012345678" maxlength="13"></label>
+<label>رمز تأكيد الهاتف<input id="cloudPhoneOtp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="رمز SMS من 6 أرقام" maxlength="6"></label>
+<label>اسم الشركة (لصاحب العمل فقط)<input id="cloudCompany" value="الهواري"></label>
 </div>
 <div class="cloud-actions">
-<button type="button" onclick="cloudSignUp()">إنشاء حساب المالك بالبريد</button>
-<button type="button" onclick="cloudSignIn()">تسجيل الدخول بالبريد</button>
-<button type="button" onclick="cloudSendPhoneOtp()">إرسال رمز للهاتف</button>
-<button type="button" onclick="cloudVerifyPhoneOtp()">تأكيد الرمز والدخول</button>
+<button type="button" onclick="cloudSendEmailOtp()">إرسال رمز إلى البريد</button>
+<button type="button" onclick="cloudVerifyEmailOtp()">تأكيد رمز البريد</button>
+<button type="button" onclick="cloudCreateOwnerCompany()">إنشاء شركة المالك</button>
+<button type="button" onclick="cloudSendPhoneOtp()">إرسال رمز SMS للموظف</button>
+<button type="button" onclick="cloudVerifyPhoneOtp()">تأكيد الهاتف وربط الموظف</button>
 <button type="button" class="alt" onclick="cloudSignOut()">تسجيل الخروج</button>
 </div>
-<p class="note">مصر +20 تلقائيًا: اكتب رقمك المحلي مثل 01012345678 دون إضافة كود الدولة. تسجيل الهاتف يحتاج تفعيل مزوّد SMS في إعدادات الخادم.</p>
-<div id="cloudStatus" role="status">التطبيق يعمل محليًا حاليًا. سجّل حساب المالك لربطه بالخادم السحابي.</div>
+<p class="note">الهاتف المصري: اكتب الرقم المحلي دون +20. لا يُربط الموظف إلا بعد تأكيد SMS ووجود دعوة نشطة من صاحب العمل. البريد يرسل رمزًا رقميًا بدل الرابط بعد ضبط قالب البريد في Supabase.</p>
+<div id="cloudStatus" role="status">اختر صاحب العمل أو الموظف للبدء.</div>
+<section id="cloudMemberAdmin" class="hide">
+<h4>إدارة حسابات الموظفين</h4>
+<div class="cloud-grid">
+<label>رقم هاتف الموظف<input id="invitePhone" type="tel" inputmode="numeric" placeholder="01012345678"></label>
+<label>نوع الحساب<select id="inviteRole"><option value="attendance">موظف حضور</option><option value="manager">مشرف</option></select></label>
+</div>
+<div class="cloud-actions">
+<button type="button" onclick="cloudCreateInvite()">إرسال دعوة ربط</button>
+<button type="button" onclick="cloudRefreshMembers()">تحديث قائمة الموظفين</button>
+</div>
+<div id="cloudMembers"></div>
+</section>
 </section>
 <div id="cloudBlocker">هذا الحساب ليس حساب المالك. تم إيقاف واجهة المرتبات على هذا الجهاز لحماية الأجور والإجماليات المالية. شاشة المشرف التشغيلية ستُضاف بشكل منفصل قبل تفعيل حسابات المشرفين.</div>
 <nav><button onclick="show('dash')">الرئيسية</button><button onclick="show('workers')">بيانات العمال</button><button onclick="show('week')">تسجيل الحضور الأسبوعي</button><button onclick="show('find')">البحث وسجل العامل</button><button onclick="show('advances')">السلف والخصومات</button><button onclick="show('backup')">النسخ الاحتياطي</button><button onclick="show('settings')">الإعدادات والشعار</button></nav>
@@ -226,12 +244,10 @@ async function downloadSheet(targetId,fileName){
   const {data:members,error}=await cloudClient.from('company_members').select('company_id,role,active').eq('user_id',cloudUser.id).eq('active',true);
   if(error){cloudStatus('فشل التحقق من صلاحية الشركة: '+error.message);return}
   if(!members||members.length===0){
-   const companyName=(document.getElementById('cloudCompany')?.value||'الهواري').trim()||'الهواري';
-   const {data:company,error:ce}=await cloudClient.from('companies').insert({name:companyName,created_by:cloudUser.id}).select('id').single();
-   if(ce){cloudStatus('لم يتم إنشاء ملف الشركة: '+ce.message);return}
-   const {data:created,error:me}=await cloudClient.from('company_members').select('company_id,role,active').eq('company_id',company.id).eq('user_id',cloudUser.id).maybeSingle();
-   if(me||!created||created.role!=='owner'){cloudStatus('تم إنشاء الشركة لكن تعذر تأكيد صلاحية المالك. أوقفنا الوصول لحماية البيانات.');return}
-   cloudCompanyId=created.company_id;cloudRole=created.role;
+   cloudRole=null;cloudCompanyId=null;
+   document.body.classList.remove('cloud-supervisor');
+   cloudStatus('هذا الحساب غير مربوط بالشركة. إذا كنت صاحب العمل اضغط «إنشاء شركة المالك». إذا كنت موظفًا اطلب من صاحب العمل إرسال دعوة إلى رقم هاتفك المؤكد.');
+   return;
   }else{
    cloudCompanyId=members[0].company_id;cloudRole=members[0].role;
   }
@@ -244,6 +260,67 @@ async function downloadSheet(targetId,fileName){
   cloudStatus('متصل بالسحابة — حساب المالك: '+cloudUser.email+' — الشركة: '+cloudCompanyId+'. لم يبدأ نقل البيانات المحلية بعد؛ بياناتك لم تُرفع أو تُستبدل.');
   }finally{membershipLoading=false}
  }
+ window.cloudLoginMode='owner';
+ window.cloudSetMode=function(mode){window.cloudLoginMode=mode==='employee'?'employee':'owner';cloudStatus(window.cloudLoginMode==='owner'?'وضع صاحب العمل: استخدم رمز البريد ثم أنشئ الشركة.':'وضع الموظف: استخدم رقم الهاتف لتأكيده ثم قبول دعوة صاحب العمل.');};
+ window.cloudSendEmailOtp=async function(){
+  if(!cloudClient)return cloudStatus('الاتصال السحابي غير جاهز.');
+  const email=(document.getElementById('cloudEmail').value||'').trim();
+  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return cloudStatus('أدخل بريدًا إلكترونيًا صحيحًا.');
+  cloudStatus('جارٍ إرسال رمز رقمي إلى البريد...');
+  const {error}=await cloudClient.auth.signInWithOtp({email,options:{shouldCreateUser:true}});
+  if(error)return cloudStatus('تعذر إرسال رمز البريد: '+error.message);
+  cloudStatus('تم طلب إرسال رمز من 6 أرقام. أدخله هنا بعد وصول الرسالة.');
+ };
+ window.cloudVerifyEmailOtp=async function(){
+  if(!cloudClient)return cloudStatus('الاتصال السحابي غير جاهز.');
+  const email=(document.getElementById('cloudEmail').value||'').trim(),token=(document.getElementById('cloudEmailOtp').value||'').replace(/\\D/g,'');
+  if(!email||!/^\\d{6}$/.test(token))return cloudStatus('أدخل البريد ورمز التأكيد المكوّن من 6 أرقام.');
+  cloudStatus('جارٍ تأكيد البريد...');
+  const {data,error}=await cloudClient.auth.verifyOtp({email,token,type:'email'});
+  if(error)return cloudStatus('فشل تأكيد البريد: '+error.message);
+  cloudUser=data.user||data.session?.user||null;
+  cloudStatus('تم تأكيد البريد. إذا كان هذا حساب المالك الجديد اضغط إنشاء شركة المالك.');
+  if(cloudUser)await cloudLoadMembership();
+ };
+ window.cloudCreateOwnerCompany=async function(){
+  if(!cloudClient||!cloudUser)return cloudStatus('أكد البريد وسجل الدخول أولًا.');
+  const {data:existing,error:ee}=await cloudClient.from('company_members').select('company_id,role,active').eq('user_id',cloudUser.id).eq('active',true);
+  if(ee)return cloudStatus('تعذر فحص عضوية الحساب: '+ee.message);
+  if(existing&&existing.length)return cloudStatus('هذا الحساب مرتبط بالفعل بشركة. لن ننشئ شركة ثانية.');
+  const name=(document.getElementById('cloudCompany').value||'الهواري').trim()||'الهواري';
+  cloudStatus('جارٍ إنشاء شركة المالك...');
+  const {data:company,error}=await cloudClient.from('companies').insert({name,created_by:cloudUser.id}).select('id').single();
+  if(error)return cloudStatus('تعذر إنشاء الشركة: '+error.message);
+  await cloudLoadMembership();
+  if(cloudRole==='owner'){cloudStatus('تم إنشاء حساب صاحب العمل وربط الشركة بالسحابة.');cloudRefreshMembers();}
+ };
+ window.cloudCreateInvite=async function(){
+  if(!cloudClient||cloudRole!=='owner'||!cloudCompanyId)return cloudStatus('إدارة الموظفين متاحة لصاحب العمل فقط.');
+  const phone=(document.getElementById('invitePhone').value||'').trim(),role=document.getElementById('inviteRole').value;
+  const {data,error}=await cloudClient.functions.invoke('hawary-member-access',{body:{action:'invite',company_id:cloudCompanyId,phone,role,permissions:{can_view_workers:true,can_view_attendance:true,can_edit_attendance:true,can_edit_overtime:true,can_record_advances:false,can_view_advances:false,can_edit_workers:false,can_delete_records:false}}});
+  if(error||data?.error)return cloudStatus('تعذر إنشاء الدعوة: '+(data?.error||error?.message||'خطأ غير معروف'));
+  cloudStatus('تم إنشاء دعوة للرقم '+data.invite.phone_e164+'. لا يتم الربط إلا بعد تأكيد الموظف لرقمه.');
+ };
+ window.cloudRefreshMembers=async function(){
+  if(!cloudClient||cloudRole!=='owner'||!cloudCompanyId)return;
+  const box=document.getElementById('cloudMembers');if(!box)return;
+  const {data,error}=await cloudClient.from('company_members').select('user_id,role,active,created_at').eq('company_id',cloudCompanyId);
+  if(error){box.textContent='تعذر تحميل الموظفين: '+error.message;return}
+  box.innerHTML='';
+  (data||[]).forEach(m=>{if(m.role==='owner')return;const row=document.createElement('div');row.className='card';
+   const label=document.createElement('span');label.textContent=(m.role==='manager'?'مشرف':'موظف')+' — '+m.user_id+' — '+(m.active?'نشط':'موقوف');row.appendChild(label);
+   if(m.active){const b=document.createElement('button');b.textContent='منع الدخول';b.onclick=()=>cloudBlockMember(m.user_id);row.appendChild(b)}
+   box.appendChild(row);
+  });
+ };
+ window.cloudBlockMember=async function(userId){
+  if(!cloudClient||cloudRole!=='owner'||!cloudCompanyId)return;
+  if(!confirm('هل تريد إيقاف دخول هذا الحساب؟'))return;
+  const {data,error}=await cloudClient.functions.invoke('hawary-member-access',{body:{action:'revoke',company_id:cloudCompanyId,user_id:userId}});
+  if(error||data?.error)return cloudStatus('تعذر إيقاف الحساب: '+(data?.error||error?.message||'خطأ'));
+  cloudStatus('تم إيقاف حساب الموظف على مستوى قاعدة البيانات.');
+  cloudRefreshMembers();
+ };
  window.cloudSignUp=async function(){
   if(!cloudClient){cloudStatus('الاتصال السحابي غير جاهز. تحقق من الإنترنت.');return}
   const email=(document.getElementById('cloudEmail').value||'').trim(),password=document.getElementById('cloudPassword').value||'';
@@ -292,7 +369,11 @@ async function downloadSheet(targetId,fileName){
   const {data,error}=await cloudClient.auth.verifyOtp({phone,token,type:'sms'});
   if(error){cloudStatus('فشل تأكيد الهاتف: '+error.message);return}
   cloudUser=data.user||data.session?.user||null;
-  if(cloudUser)await cloudLoadMembership();
+  if(cloudUser){
+   const {data:linked,error:linkError}=await cloudClient.functions.invoke('hawary-member-access',{body:{action:'claim'}});
+   if(linkError||linked?.error){cloudStatus(linked?.error==='no_active_invite_for_verified_phone'?'تم تأكيد الهاتف، لكن لا توجد دعوة نشطة لهذا الرقم. اطلب من صاحب العمل ربطه أولًا.':'تعذر إكمال ربط الموظف: '+(linked?.error||linkError?.message||'خطأ'));return}
+   await cloudLoadMembership();
+  }
  };
  window.cloudSignOut=async function(){
   if(!cloudClient)return;
