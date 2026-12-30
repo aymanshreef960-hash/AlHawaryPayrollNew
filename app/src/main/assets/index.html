@@ -31,6 +31,8 @@ body.cloud-supervisor main>nav,body.cloud-supervisor main>section{display:none!i
 <button type="button" onclick="cloudSendEmailOtp()">إرسال رمز إلى البريد</button>
 <button type="button" onclick="cloudVerifyEmailOtp()">تأكيد رمز البريد</button>
 <button type="button" onclick="cloudCreateOwnerCompany()">إنشاء شركة المالك</button>
+<button type="button" onclick="cloudLinkOwnerPhone()">إرسال رمز تأكيد هاتف صاحب العمل</button>
+<button type="button" onclick="cloudVerifyOwnerPhone()">تأكيد هاتف صاحب العمل</button>
 <button type="button" onclick="cloudSendPhoneOtp()">إرسال رمز SMS للموظف</button>
 <button type="button" onclick="cloudVerifyPhoneOtp()">تأكيد الهاتف وربط الموظف</button>
 <button type="button" class="alt" onclick="cloudSignOut()">تسجيل الخروج</button>
@@ -354,14 +356,37 @@ async function downloadSheet(targetId,fileName){
   }
   return null;
  }
+ window.cloudLinkOwnerPhone=async function(){
+  if(!cloudClient||!cloudUser)return cloudStatus('سجّل دخول صاحب العمل بتأكيد البريد أولًا.');
+  if(window.cloudLoginMode!=='owner')return cloudStatus('هذه الخطوة مخصصة لصاحب العمل.');
+  const phone=egyptianPhone();
+  if(!phone)return cloudStatus('اكتب رقم الهاتف المصري المحلي مثل 01227809040 دون مفتاح الدولة.');
+  cloudStatus('جارٍ إرسال رمز تأكيد إلى رقم صاحب العمل...');
+  const {error}=await cloudClient.auth.updateUser({phone});
+  if(error)return cloudStatus('تعذر إرسال رمز تأكيد الهاتف: '+error.message);
+  cloudStatus('تم طلب رمز التأكيد للهاتف المحلي الذي أدخلته. أدخل رمز SMS المكوّن من 6 أرقام.');
+ };
+ window.cloudVerifyOwnerPhone=async function(){
+  if(!cloudClient||!cloudUser)return cloudStatus('سجّل دخول صاحب العمل بتأكيد البريد أولًا.');
+  if(window.cloudLoginMode!=='owner')return cloudStatus('هذه الخطوة مخصصة لصاحب العمل.');
+  const phone=egyptianPhone(),token=(document.getElementById('cloudPhoneOtp')?.value||'').replace(/\\D/g,'');
+  if(!phone||!/^\\d{6}$/.test(token))return cloudStatus('أدخل رقم الهاتف المصري المحلي ورمز SMS المكوّن من 6 أرقام.');
+  cloudStatus('جارٍ تأكيد هاتف صاحب العمل...');
+  const {error}=await cloudClient.auth.verifyOtp({phone,token,type:'phone_change'});
+  if(error)return cloudStatus('فشل تأكيد هاتف صاحب العمل: '+error.message);
+  const {data,error:refreshError}=await cloudClient.auth.refreshSession();
+  if(refreshError)return cloudStatus('تم تأكيد الهاتف لكن تعذر تحديث الجلسة: '+refreshError.message);
+  cloudUser=data.user||cloudUser;
+  cloudStatus('تم تأكيد هاتف صاحب العمل وربطه بحساب البريد نفسه.');
+ };
  window.cloudSendPhoneOtp=async function(){
   if(!cloudClient){cloudStatus('الاتصال السحابي غير جاهز. تحقق من الإنترنت.');return}
   const phone=egyptianPhone();
   if(!phone){cloudStatus('أدخل رقم هاتف مصري صحيحًا: 01xxxxxxxxx.');return}
-  cloudStatus('جارٍ إرسال رمز التأكيد إلى '+phone+'...');
+  cloudStatus('جارٍ إرسال رمز التأكيد إلى رقم الهاتف المصري الذي أدخلته...');
   const {error}=await cloudClient.auth.signInWithOtp({phone,options:{shouldCreateUser:true,data:{contact_email:(document.getElementById('cloudEmail')?.value||'').trim()}}});
   if(error){cloudStatus('تعذر إرسال الرمز. تحقق من تفعيل SMS وإعداد مزوّد الرسائل في الخادم: '+error.message);return}
-  cloudStatus('تم طلب إرسال رمز SMS إلى '+phone+'. أدخل الرمز المكوّن من 6 أرقام لتأكيد الدخول.');
+  cloudStatus('تم طلب إرسال رمز SMS إلى الرقم المصري الذي أدخلته. أدخل الرمز المكوّن من 6 أرقام لتأكيد الدخول.');
  };
  window.cloudVerifyPhoneOtp=async function(){
   if(!cloudClient){cloudStatus('الاتصال السحابي غير جاهز.');return}
