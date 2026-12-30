@@ -15,40 +15,31 @@ body.cloud-supervisor main>nav,body.cloud-supervisor main>section{display:none!i
 
 <section id="cloudPanel">
 <h3>الدخول إلى تطبيق الهواري</h3>
-<p class="note">اختر نوع الحساب أولًا. لا يتم إنشاء شركة تلقائيًا لأي حساب غير مصرح به.</p>
+<p class="note">دخول صاحب العمل بالبريد ورمز رقمي. دخول العامل برقم الهاتف والكود الوظيفي دون SMS أو تأكيد هاتف.</p>
 <div class="cloud-actions">
 <button type="button" onclick="cloudSetMode('owner')">صاحب العمل</button>
-<button type="button" onclick="cloudSetMode('employee')">الموظف</button>
+<button type="button" onclick="cloudSetMode('employee')">العامل / المشرف</button>
 </div>
 <div class="cloud-grid">
-<label>البريد الإلكتروني لصاحب العمل<input id="cloudEmail" type="email" autocomplete="username" placeholder="البريد الإلكتروني"></label>
-<label>رمز البريد الإلكتروني<input id="cloudEmailOtp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="رمز من 6 أرقام" maxlength="6"></label>
-<label>رقم الهاتف المصري<input id="cloudPhone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="01012345678" maxlength="13"></label>
-<label>رمز تأكيد الهاتف<input id="cloudPhoneOtp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="رمز SMS من 6 أرقام" maxlength="6"></label>
+<label id="ownerEmailLabel">البريد الإلكتروني لصاحب العمل<input id="cloudEmail" type="email" autocomplete="username" placeholder="البريد الإلكتروني"></label>
+<label id="ownerOtpLabel">رمز البريد الإلكتروني<input id="cloudEmailOtp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="رمز من 6 أرقام" maxlength="6"></label>
+<label id="employeePhoneLabel" class="hide">رقم الهاتف المصري<input id="cloudPhone" type="tel" inputmode="numeric" autocomplete="username" placeholder="01227809040" maxlength="13"></label>
+<label id="employeeCodeLabel" class="hide">الكود الوظيفي (كلمة المرور)<input id="cloudEmployeeCode" type="password" autocomplete="current-password" placeholder="اكتب الكود الوظيفي"></label>
 <label>اسم الشركة (لصاحب العمل فقط)<input id="cloudCompany" value="الهواري"></label>
 </div>
 <div class="cloud-actions">
-<button type="button" onclick="cloudSendEmailOtp()">إرسال رمز إلى البريد</button>
-<button type="button" onclick="cloudVerifyEmailOtp()">تأكيد رمز البريد</button>
-<button type="button" onclick="cloudCreateOwnerCompany()">إنشاء شركة المالك</button>
-<button type="button" onclick="cloudLinkOwnerPhone()">إرسال رمز تأكيد هاتف صاحب العمل</button>
-<button type="button" onclick="cloudVerifyOwnerPhone()">تأكيد هاتف صاحب العمل</button>
-<button type="button" onclick="cloudSendPhoneOtp()">إرسال رمز SMS للموظف</button>
-<button type="button" onclick="cloudVerifyPhoneOtp()">تأكيد الهاتف وربط الموظف</button>
+<button id="sendOwnerOtp" type="button" onclick="cloudSendEmailOtp()">إرسال رمز إلى البريد</button>
+<button id="verifyOwnerOtp" type="button" onclick="cloudVerifyEmailOtp()">تأكيد رمز البريد</button>
+<button id="createOwnerCompany" type="button" onclick="cloudCreateOwnerCompany()">إنشاء شركة المالك</button>
+<button id="employeeLoginBtn" class="hide" type="button" onclick="cloudEmployeeLogin()">دخول العامل</button>
 <button type="button" class="alt" onclick="cloudSignOut()">تسجيل الخروج</button>
 </div>
-<p class="note">الهاتف المصري: اكتب الرقم المحلي دون +20. لا يُربط الموظف إلا بعد تأكيد SMS ووجود دعوة نشطة من صاحب العمل. البريد يرسل رمزًا رقميًا بدل الرابط بعد ضبط قالب البريد في Supabase.</p>
-<div id="cloudStatus" role="status">اختر صاحب العمل أو الموظف للبدء.</div>
+<p class="note">لا نطلب رقم هاتف لتأكيد الحساب. رقم العامل يستخدم للدخول فقط، والكود الوظيفي كلمة مروره. يجب أن يكون العامل مسجلًا في قاعدة بيانات الشركة، وأن يكون كوده 6 أحرف/أرقام على الأقل.</p>
+<div id="cloudStatus" role="status">اختر نوع الحساب للبدء.</div>
 <section id="cloudMemberAdmin" class="hide">
-<h4>إدارة حسابات الموظفين</h4>
-<div class="cloud-grid">
-<label>رقم هاتف الموظف<input id="invitePhone" type="tel" inputmode="numeric" placeholder="01012345678"></label>
-<label>نوع الحساب<select id="inviteRole"><option value="attendance">موظف حضور</option><option value="manager">مشرف</option></select></label>
-</div>
-<div class="cloud-actions">
-<button type="button" onclick="cloudCreateInvite()">إرسال دعوة ربط</button>
-<button type="button" onclick="cloudRefreshMembers()">تحديث قائمة الموظفين</button>
-</div>
+<h4>إدارة حسابات العاملين</h4>
+<p class="note">يمكنك إيقاف حساب العامل من قائمة الحسابات. العامل الموقوف لا يستطيع إعادة تفعيل نفسه.</p>
+<div class="cloud-actions"><button type="button" onclick="cloudRefreshMembers()">تحديث قائمة العاملين</button></div>
 <div id="cloudMembers"></div>
 </section>
 </section>
@@ -265,7 +256,12 @@ async function downloadSheet(targetId,fileName){
   }finally{membershipLoading=false}
  }
  window.cloudLoginMode='owner';
- window.cloudSetMode=function(mode){window.cloudLoginMode=mode==='employee'?'employee':'owner';cloudStatus(window.cloudLoginMode==='owner'?'وضع صاحب العمل: استخدم رمز البريد ثم أنشئ الشركة.':'وضع الموظف: استخدم رقم الهاتف لتأكيده ثم قبول دعوة صاحب العمل.');};
+ window.cloudSetMode=function(mode){
+  window.cloudLoginMode=mode==='employee'?'employee':'owner';
+  ['ownerEmailLabel','ownerOtpLabel','sendOwnerOtp','verifyOwnerOtp','createOwnerCompany'].forEach(id=>document.getElementById(id)?.classList.toggle('hide',window.cloudLoginMode==='employee'));
+  ['employeePhoneLabel','employeeCodeLabel','employeeLoginBtn'].forEach(id=>document.getElementById(id)?.classList.toggle('hide',window.cloudLoginMode!=='employee'));
+  cloudStatus(window.cloudLoginMode==='owner'?'صاحب العمل: أدخل البريد واستقبل رمزًا رقميًا.':'العامل: أدخل رقم الهاتف والكود الوظيفي فقط، دون رسالة SMS.');
+ };
  window.cloudSendEmailOtp=async function(){
   if(!cloudClient)return cloudStatus('الاتصال السحابي غير جاهز.');
   const email=(document.getElementById('cloudEmail').value||'').trim();
@@ -401,6 +397,23 @@ async function downloadSheet(targetId,fileName){
    if(linkError||linked?.error){cloudStatus(linked?.error==='no_active_invite_for_verified_phone'?'تم تأكيد الهاتف، لكن لا توجد دعوة نشطة لهذا الرقم. اطلب من صاحب العمل ربطه أولًا.':'تعذر إكمال ربط الموظف: '+(linked?.error||linkError?.message||'خطأ'));return}
    await cloudLoadMembership();
   }
+ };
+ window.cloudEmployeeLogin=async function(){
+  if(!cloudClient)return cloudStatus('الاتصال السحابي غير جاهز.');
+  const phone=(document.getElementById('cloudPhone').value||'').trim();
+  const code=(document.getElementById('cloudEmployeeCode').value||'').trim();
+  if(!phone||!code)return cloudStatus('أدخل رقم الهاتف والكود الوظيفي.');
+  if(code.length<6)return cloudStatus('الكود الوظيفي يجب أن يكون 6 أحرف أو أرقام على الأقل.');
+  cloudStatus('جارٍ التحقق من بيانات العامل...');
+  const {data,error}=await cloudClient.functions.invoke('hawary-member-access',{body:{action:'employee_login',phone,code}});
+  if(error||data?.error){
+   const e=data?.error;
+   return cloudStatus(e==='account_disabled'?'هذا الحساب موقوف من صاحب العمل.':e==='invalid_credentials'?'رقم الهاتف أو الكود الوظيفي غير صحيح، أو العامل غير مسجل بالسحابة.':'تعذر تسجيل الدخول: '+(e||error?.message||'خطأ في الاتصال'));
+  }
+  const {data:login,error:loginError}=await cloudClient.auth.signInWithPassword({email:data.email,password:code});
+  if(loginError)return cloudStatus('تعذر إكمال الدخول. راجع صاحب العمل لتحديث الكود أو الحساب.');
+  cloudUser=login.user;
+  await cloudLoadMembership();
  };
  window.cloudSignOut=async function(){
   if(!cloudClient)return;
