@@ -34,7 +34,7 @@ body.cloud-supervisor main>nav,body.cloud-supervisor main>section{display:none!i
 <button id="employeeLoginBtn" class="hide" type="button" onclick="cloudEmployeeLogin()">دخول العامل</button>
 <button type="button" class="alt" onclick="cloudSignOut()">تسجيل الخروج</button>
 </div>
-<p class="note">لا نطلب رقم هاتف لتأكيد الحساب. رقم العامل يستخدم للدخول فقط، والكود الوظيفي كلمة مروره. يجب أن يكون العامل مسجلًا في قاعدة بيانات الشركة، وأن يكون كوده 6 أحرف/أرقام على الأقل.</p>
+<p class="note">لا نطلب رقم هاتف لتأكيد الحساب. رقم العامل يستخدم للدخول فقط، والكود الوظيفي هو كلمة مروره. يجب أن يكون العامل مسجلًا في قاعدة بيانات الشركة.</p>
 <div id="cloudStatus" role="status">اختر نوع الحساب للبدء.</div>
 <section id="cloudMemberAdmin" class="hide">
 <h4>إدارة حسابات العاملين</h4>
@@ -403,16 +403,15 @@ async function downloadSheet(targetId,fileName){
   const phone=(document.getElementById('cloudPhone').value||'').trim();
   const code=(document.getElementById('cloudEmployeeCode').value||'').trim();
   if(!phone||!code)return cloudStatus('أدخل رقم الهاتف والكود الوظيفي.');
-  if(code.length<6)return cloudStatus('الكود الوظيفي يجب أن يكون 6 أحرف أو أرقام على الأقل.');
   cloudStatus('جارٍ التحقق من بيانات العامل...');
   const {data,error}=await cloudClient.functions.invoke('hawary-member-access',{body:{action:'employee_login',phone,code}});
   if(error||data?.error){
    const e=data?.error;
    return cloudStatus(e==='account_disabled'?'هذا الحساب موقوف من صاحب العمل.':e==='too_many_attempts'?'تم إيقاف المحاولة مؤقتًا لكثرة المحاولات. حاول بعد 15 دقيقة.':e==='invalid_credentials'?'رقم الهاتف أو الكود الوظيفي غير صحيح، أو العامل غير مسجل بالسحابة.':'تعذر تسجيل الدخول: '+(e||error?.message||'خطأ في الاتصال'));
   }
-  const {data:login,error:loginError}=await cloudClient.auth.signInWithPassword({email:data.email,password:code});
-  if(loginError)return cloudStatus('تعذر إكمال الدخول. راجع صاحب العمل لتحديث الكود أو الحساب.');
-  cloudUser=login.user;
+  const {data:login,error:loginError}=await cloudClient.auth.verifyOtp({token_hash:data.token_hash,type:'magiclink'});
+  if(loginError)return cloudStatus('تم التحقق من الكود لكن تعذر فتح الجلسة. حاول مرة أخرى.');
+  cloudUser=login.user||login.session?.user||null;
   await cloudLoadMembership();
  };
  window.cloudSignOut=async function(){
