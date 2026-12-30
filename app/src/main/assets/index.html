@@ -408,7 +408,7 @@ async function downloadSheet(targetId,fileName){
   const {data,error}=await cloudClient.functions.invoke('hawary-member-access',{body:{action:'employee_login',phone,code}});
   if(error||data?.error){
    const e=data?.error;
-   return cloudStatus(e==='account_disabled'?'هذا الحساب موقوف من صاحب العمل.':e==='invalid_credentials'?'رقم الهاتف أو الكود الوظيفي غير صحيح، أو العامل غير مسجل بالسحابة.':'تعذر تسجيل الدخول: '+(e||error?.message||'خطأ في الاتصال'));
+   return cloudStatus(e==='account_disabled'?'هذا الحساب موقوف من صاحب العمل.':e==='too_many_attempts'?'تم إيقاف المحاولة مؤقتًا لكثرة المحاولات. حاول بعد 15 دقيقة.':e==='invalid_credentials'?'رقم الهاتف أو الكود الوظيفي غير صحيح، أو العامل غير مسجل بالسحابة.':'تعذر تسجيل الدخول: '+(e||error?.message||'خطأ في الاتصال'));
   }
   const {data:login,error:loginError}=await cloudClient.auth.signInWithPassword({email:data.email,password:code});
   if(loginError)return cloudStatus('تعذر إكمال الدخول. راجع صاحب العمل لتحديث الكود أو الحساب.');
