@@ -274,7 +274,7 @@ async function downloadSheet(targetId,fileName){
  window.cloudVerifyEmailOtp=async function(){
   if(!cloudClient)return cloudStatus('الاتصال السحابي غير جاهز.');
   const email=(document.getElementById('cloudEmail').value||'').trim(),token=(document.getElementById('cloudEmailOtp').value||'').replace(/\D/g,'');
-  if(!email||!/\d{6}$/.test(token))return cloudStatus('أدخل البريد ورمز التأكيد المكوّن من 6 أرقام.');
+  if(!email||!/^\d{6}$/.test(token))return cloudStatus('أدخل البريد ورمز التأكيد المكوّن من 6 أرقام.');
   cloudStatus('جارٍ تأكيد البريد...');
   const {data,error}=await cloudClient.auth.verifyOtp({email,token,type:'email'});
   if(error)return cloudStatus('فشل تأكيد البريد: '+error.message);
@@ -366,7 +366,7 @@ async function downloadSheet(targetId,fileName){
   if(!cloudClient||!cloudUser)return cloudStatus('سجّل دخول صاحب العمل بتأكيد البريد أولًا.');
   if(window.cloudLoginMode!=='owner')return cloudStatus('هذه الخطوة مخصصة لصاحب العمل.');
   const phone=egyptianPhone(),token=(document.getElementById('cloudPhoneOtp')?.value||'').replace(/\D/g,'');
-  if(!phone||!/\d{6}$/.test(token))return cloudStatus('أدخل رقم الهاتف المصري المحلي ورمز SMS المكوّن من 6 أرقام.');
+  if(!phone||!/^\d{6}$/.test(token))return cloudStatus('أدخل رقم الهاتف المصري المحلي ورمز SMS المكوّن من 6 أرقام.');
   cloudStatus('جارٍ تأكيد هاتف صاحب العمل...');
   const {error}=await cloudClient.auth.verifyOtp({phone,token,type:'phone_change'});
   if(error)return cloudStatus('فشل تأكيد هاتف صاحب العمل: '+error.message);
@@ -387,7 +387,7 @@ async function downloadSheet(targetId,fileName){
  window.cloudVerifyPhoneOtp=async function(){
   if(!cloudClient){cloudStatus('الاتصال السحابي غير جاهز.');return}
   const phone=egyptianPhone(),token=(document.getElementById('cloudPhoneOtp')?.value||'').replace(/\D/g,'');
-  if(!phone||!/\d{6}$/.test(token)){cloudStatus('تحقق من رقم الهاتف وأدخل رمز التأكيد المكوّن من 6 أرقام.');return}
+  if(!phone||!/^\d{6}$/.test(token)){cloudStatus('تحقق من رقم الهاتف وأدخل رمز التأكيد المكوّن من 6 أرقام.');return}
   cloudStatus('جارٍ التحقق من رمز الهاتف...');
   const {data,error}=await cloudClient.auth.verifyOtp({phone,token,type:'sms'});
   if(error){cloudStatus('فشل تأكيد الهاتف: '+error.message);return}
