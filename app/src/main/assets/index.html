@@ -11,24 +11,37 @@ body{font-family:Tahoma,Arial;margin:0;background:#f2f5f7;color:#183044}header{b
 body.cloud-supervisor #cloudBlocker{display:block}
 body.cloud-supervisor main>nav,body.cloud-supervisor main>section{display:none!important}
 @media(max-width:600px){.cloud-grid{grid-template-columns:1fr}}
+
+/* HONOR tablet landscape/portrait: generous workspace and touch targets */
+@media (min-width: 760px){
+ html{font-size:16px} body{min-width:0} main{max-width:1600px;margin:0 auto;padding:22px 28px}
+ header{padding:22px 30px} header h2{font-size:26px}
+ nav{gap:10px;flex-wrap:wrap;overflow:visible} nav button{min-height:48px;padding:12px 18px;font-size:15px}
+ button{min-height:44px;padding:11px 16px;font-size:14px} input,select,textarea{min-height:44px;font-size:16px}
+ .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+ .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .home-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+ .home-actions button{min-height:100px;font-size:16px}
+ .days-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+ .day-tile{padding:10px 7px}.day-tile button{min-height:58px;font-size:14px}
+ .attendance-scroll{max-height:78vh}.attendance-table{font-size:14px}.attendance-table .worker-name{min-width:190px}
+ .att-cell{min-width:132px}.att-cell button{min-height:44px;font-size:13px}
+ .worker-att-card{padding:18px}.worker-att-head strong{font-size:19px}
+}
+@media (min-width:760px) and (orientation:landscape){
+ main{max-width:1800px;padding-left:34px;padding-right:34px}
+ .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .home-actions{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .worker-controls{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (min-width:760px) and (max-width:1100px){
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .home-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .worker-att-total{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 </style><header><img id="companyLogo" alt="شعار الهواري"><h2>برنامج إدارة العمال والحضور والمرتبات</h2>عدد عمال مفتوح — حساب أسبوعي — سجل تاريخي محفوظ</header><main>
 
-<section id="cloudPanel">
-<h3>ربط جهاز المالك مرة واحدة</h3>
-<p class="note">هذا التطبيق مخصص لصاحب العمل فقط. اربط هاتفك والتابلت مرة واحدة بالبريد نفسه؛ بعد نجاح الربط تبقى الجلسة محفوظة ولا نطلب رمزًا عند كل فتح.</p>
-<div class="cloud-grid">
-<label id="ownerEmailLabel">بريد المالك الإلكتروني<input id="cloudEmail" type="email" autocomplete="username" placeholder="aymanshreef0@gmail.com"></label>
-<label id="ownerOtpLabel">رمز الربط لمرة واحدة<input id="cloudEmailOtp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="أدخل الرمز المرسل إلى بريدك" maxlength="6"></label>
-<label>اسم الشركة<input id="cloudCompany" value="الهواري"></label>
-</div>
-<div class="cloud-actions">
-<button id="sendOwnerOtp" type="button" onclick="cloudSendEmailOtp()">إرسال رمز الربط</button>
-<button id="verifyOwnerOtp" type="button" onclick="cloudVerifyEmailOtp()">تأكيد وربط هذا الجهاز</button>
-<button id="createOwnerCompany" type="button" onclick="cloudCreateOwnerCompany()">إنشاء شركة المالك</button>
-</div>
-<div id="cloudStatus" role="status">اربط الجهاز الأول ببريد المالك. كرر الربط مرة واحدة على التابلت.</div>
-</section>
-<div id="cloudBlocker" class="hide"></div>
+
 <nav><button onclick="show('dash')">الرئيسية</button><button onclick="show('workers')">بيانات العمال</button><button onclick="show('week')">تسجيل الحضور الأسبوعي</button><button onclick="show('find')">البحث وسجل العامل</button><button onclick="show('advances')">السلف والخصومات</button><button onclick="show('backup')">النسخ الاحتياطي</button><button onclick="show('settings')">الإعدادات والشعار</button></nav>
 <section id="dash" class="home-dashboard"><div class="home-welcome"><div><span class="home-kicker">AL HAWARY • WORKFORCE MANAGEMENT</span><h2>لوحة تحكم الهواري</h2><p>إدارة العمال والحضور والمرتبات من مكان واحد</p></div><div class="home-mark">الهواري</div></div><h3>ملخص آخر أسبوع محفوظ</h3><div class="stats home-stats"><div class="stat"><span>إجمالي العمال</span><b id="nworkers">0</b></div><div class="stat"><span>أيام العمل</span><b id="ndays">0</b></div><div class="stat"><span>ساعات السهر</span><b id="nhours">0</b></div><div class="stat"><span>إجمالي القبض</span><b id="npay">0 ج</b></div></div><h3 class="home-section-title">الوصول السريع</h3><div class="home-actions"><button onclick="show('week')"><strong>تسجيل الحضور والغياب</strong><small>الحضور اليومي وساعات السهر</small></button><button onclick="show('workers')"><strong>إدارة بيانات العمال</strong><small>إضافة وتعديل بيانات العمال</small></button><button onclick="show('find')"><strong>البحث وملف العامل</strong><small>الحضور والسجل السابق</small></button><button onclick="show('advances')"><strong>السلف والخصومات</strong><small>تسجيل السلف ومتابعة السداد</small></button><button onclick="show('backup')"><strong>النسخ الاحتياطي</strong><small>تصدير واستعادة البيانات</small></button><button onclick="show('settings')"><strong>الإعدادات والشعار</strong><small>إدارة هوية الشركة</small></button></div><p class="note">تُحفظ بيانات التطبيق على الهاتف. احتفظ بنسخة احتياطية دورية، خصوصًا قبل نقل البيانات إلى جهاز أو نسخة تطبيق أخرى.</p></section>
 <section id="workers" class="hide"><h3 id="workerFormTop">بيانات العامل</h3><input type="hidden" id="eid"><div class="grid">
@@ -188,226 +201,6 @@ async function downloadSheet(targetId,fileName){
   const url=canvas.toDataURL('image/png'),outName=fileName+'_'+($('ws').value||new Date().toISOString().slice(0,10))+'.png';if(window.AndroidBridge?.saveBase64File){window.AndroidBridge.saveBase64File(outName,url);return}const a=document.createElement('a');a.href=url;a.download=outName;document.body.appendChild(a);a.click();a.remove();
   alert('بدأ تنزيل الصورة. تحقق من مجلد التنزيلات.');
  }catch(e){alert('تعذر إنشاء الصورة. حاول مرة أخرى بعد قليل.')}
-}</script><script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
-<script>
-(function(){
- const CLOUD_URL='https://sjrtzoqixqtznjfekmtp.supabase.co';
- const CLOUD_KEY='sb_publishable_bZXaMXV22-KdQHvUYWbyKQ_6tm35q7O';
- let cloudClient=null,cloudUser=null,cloudRole=null,cloudCompanyId=null,membershipLoading=false;
- const cloudStatus=(msg)=>{const el=document.getElementById('cloudStatus');if(el)el.textContent=msg};
- const cloudStorage={
-  getItem:(k)=>appStorage.getItem(k),
-  setItem:(k,v)=>appStorage.setItem(k,v),
-  removeItem:(k)=>appStorage.removeItem(k)
- };
- function initCloud(){
-  if(!window.supabase||!window.supabase.createClient){cloudStatus('تعذر تحميل مكتبة الاتصال السحابي. تحقق من الإنترنت.');return}
-  cloudClient=window.supabase.createClient(CLOUD_URL,CLOUD_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:cloudStorage}});
-  cloudClient.auth.onAuthStateChange((event,session)=>{
-   cloudUser=session?.user||null;
-   if(cloudUser){setTimeout(()=>cloudLoadMembership(),0)}
-   else{cloudRole=null;cloudCompanyId=null;document.body.classList.remove('cloud-supervisor');cloudStatus('لم يتم تسجيل الدخول. البيانات الحالية ما زالت محفوظة محليًا.')}
-  });
-  cloudClient.auth.getSession().then(({data,error})=>{
-   if(error)cloudStatus('تعذر قراءة جلسة الدخول: '+error.message);
-   else if(data.session){cloudUser=data.session.user;cloudLoadMembership()}
-   else cloudStatus('التطبيق يعمل محليًا حاليًا. سجّل حساب المالك لربطه بالخادم السحابي.')
-  });
- }
- async function cloudLoadMembership(){
-  if(!cloudClient||!cloudUser||membershipLoading)return;
-  membershipLoading=true;
-  try{
-  cloudStatus('تم تسجيل الدخول. جارٍ التحقق من صلاحية الحساب...');
-  const {data:members,error}=await cloudClient.from('company_members').select('company_id,role,active').eq('user_id',cloudUser.id).eq('active',true);
-  if(error){cloudStatus('فشل التحقق من صلاحية الشركة: '+error.message);return}
-  if(!members||members.length===0){
-   cloudRole=null;cloudCompanyId=null;
-   document.body.classList.remove('cloud-supervisor');
-   cloudStatus('تم ربط البريد بهذا الجهاز. لا توجد شركة مالك بعد؛ اضغط «إنشاء شركة المالك» لإعداد مساحة الهواري.');
-   return;
-  }else{
-   cloudCompanyId=members[0].company_id;cloudRole=members[0].role;
-  }
-  if(cloudRole!=='owner'){
-   document.body.classList.add('cloud-supervisor');
-   cloudStatus('تم تسجيل الدخول بحساب مشرف. واجهة المرتبات محجوبة بالكامل لحماية الأجور والإجماليات. انتظر تفعيل شاشة التشغيل المحدودة.');
-   return;
-  }
-  document.body.classList.remove('cloud-supervisor');
-  const panel=document.getElementById('cloudPanel');if(panel)panel.classList.add('hide');
-  cloudStatus('تم ربط جهاز المالك. جلسة هذا الجهاز محفوظة. ملاحظة: مزامنة سجلات العمال والحضور والسلف والمرتبات بين الجهازين لم تكتمل بعد.');
-  }finally{membershipLoading=false}
- }
- window.cloudLoginMode='owner';
- window.cloudSetMode=function(mode){
-  window.cloudLoginMode=mode==='employee'?'employee':'owner';
-  ['ownerEmailLabel','ownerOtpLabel','sendOwnerOtp','verifyOwnerOtp','createOwnerCompany'].forEach(id=>document.getElementById(id)?.classList.toggle('hide',window.cloudLoginMode==='employee'));
-  ['employeePhoneLabel','employeeCodeLabel','employeeLoginBtn'].forEach(id=>document.getElementById(id)?.classList.toggle('hide',window.cloudLoginMode!=='employee'));
-  cloudStatus(window.cloudLoginMode==='owner'?'صاحب العمل: أدخل البريد واستقبل رمزًا رقميًا.':'العامل: أدخل رقم الهاتف والكود الوظيفي فقط، دون رسالة SMS.');
- };
- window.cloudSendEmailOtp=async function(){
-  if(!cloudClient)return cloudStatus('الاتصال السحابي غير جاهز.');
-  const email=(document.getElementById('cloudEmail').value||'').trim();
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return cloudStatus('أدخل بريدًا إلكترونيًا صحيحًا.');
-  cloudStatus('جارٍ إرسال رمز رقمي إلى البريد...');
-  const {error}=await cloudClient.auth.signInWithOtp({email,options:{shouldCreateUser:true}});
-  if(error)return cloudStatus('تعذر إرسال رمز البريد: '+error.message);
-  cloudStatus('تم طلب إرسال رمز من 6 أرقام. أدخله هنا بعد وصول الرسالة.');
- };
- window.cloudVerifyEmailOtp=async function(){
-  if(!cloudClient)return cloudStatus('الاتصال السحابي غير جاهز.');
-  const email=(document.getElementById('cloudEmail').value||'').trim(),token=(document.getElementById('cloudEmailOtp').value||'').replace(/\D/g,'');
-  if(!email||!/^\d{6}$/.test(token))return cloudStatus('أدخل البريد ورمز التأكيد المكوّن من 6 أرقام.');
-  cloudStatus('جارٍ تأكيد البريد...');
-  const {data,error}=await cloudClient.auth.verifyOtp({email,token,type:'email'});
-  if(error)return cloudStatus('فشل تأكيد البريد: '+error.message);
-  cloudUser=data.user||data.session?.user||null;
-  cloudStatus('تم تأكيد البريد. إذا كان هذا حساب المالك الجديد اضغط إنشاء شركة المالك.');
-  if(cloudUser)await cloudLoadMembership();
- };
- window.cloudCreateOwnerCompany=async function(){
-  if(!cloudClient||!cloudUser)return cloudStatus('أكد البريد وسجل الدخول أولًا.');
-  const {data:existing,error:ee}=await cloudClient.from('company_members').select('company_id,role,active').eq('user_id',cloudUser.id).eq('active',true);
-  if(ee)return cloudStatus('تعذر فحص عضوية الحساب: '+ee.message);
-  if(existing&&existing.length)return cloudStatus('هذا الحساب مرتبط بالفعل بشركة. لن ننشئ شركة ثانية.');
-  const name=(document.getElementById('cloudCompany').value||'الهواري').trim()||'الهواري';
-  cloudStatus('جارٍ إنشاء شركة المالك...');
-  const {data:company,error}=await cloudClient.from('companies').insert({name,created_by:cloudUser.id}).select('id').single();
-  if(error)return cloudStatus('تعذر إنشاء الشركة: '+error.message);
-  await cloudLoadMembership();
-  if(cloudRole==='owner'){cloudStatus('تم إنشاء شركة الهواري وربط حساب المالك.');}
- };
- window.cloudCreateInvite=async function(){
-  if(!cloudClient||cloudRole!=='owner'||!cloudCompanyId)return cloudStatus('إدارة الموظفين متاحة لصاحب العمل فقط.');
-  const phone=(document.getElementById('invitePhone').value||'').trim(),role=document.getElementById('inviteRole').value;
-  const {data,error}=await cloudClient.functions.invoke('hawary-member-access',{body:{action:'invite',company_id:cloudCompanyId,phone,role,permissions:{can_view_workers:true,can_view_attendance:true,can_edit_attendance:true,can_edit_overtime:true,can_record_advances:false,can_view_advances:false,can_edit_workers:false,can_delete_records:false}}});
-  if(error||data?.error)return cloudStatus('تعذر إنشاء الدعوة: '+(data?.error||error?.message||'خطأ غير معروف'));
-  cloudStatus('تم إنشاء دعوة للرقم '+data.invite.phone_e164+'. لا يتم الربط إلا بعد تأكيد الموظف لرقمه.');
- };
- window.cloudRefreshMembers=async function(){
-  if(!cloudClient||cloudRole!=='owner'||!cloudCompanyId)return;
-  const box=document.getElementById('cloudMembers');if(!box)return;
-  const {data,error}=await cloudClient.from('company_members').select('user_id,role,active,created_at').eq('company_id',cloudCompanyId);
-  if(error){box.textContent='تعذر تحميل الموظفين: '+error.message;return}
-  box.innerHTML='';
-  (data||[]).forEach(m=>{if(m.role==='owner')return;const row=document.createElement('div');row.className='card';
-   const label=document.createElement('span');label.textContent=(m.role==='manager'?'مشرف':'موظف')+' — '+m.user_id+' — '+(m.active?'نشط':'موقوف');row.appendChild(label);
-   if(m.active){const b=document.createElement('button');b.textContent='منع الدخول';b.onclick=()=>cloudBlockMember(m.user_id);row.appendChild(b)}
-   box.appendChild(row);
-  });
- };
- window.cloudBlockMember=async function(userId){
-  if(!cloudClient||cloudRole!=='owner'||!cloudCompanyId)return;
-  if(!confirm('هل تريد إيقاف دخول هذا الحساب؟'))return;
-  const {data,error}=await cloudClient.functions.invoke('hawary-member-access',{body:{action:'revoke',company_id:cloudCompanyId,user_id:userId}});
-  if(error||data?.error)return cloudStatus('تعذر إيقاف الحساب: '+(data?.error||error?.message||'خطأ'));
-  cloudStatus('تم إيقاف حساب الموظف على مستوى قاعدة البيانات.');
-  cloudRefreshMembers();
- };
- window.cloudSignUp=async function(){
-  if(!cloudClient){cloudStatus('الاتصال السحابي غير جاهز. تحقق من الإنترنت.');return}
-  const email=(document.getElementById('cloudEmail').value||'').trim(),password=document.getElementById('cloudPassword').value||'';
-  if(!email||password.length<8){cloudStatus('أدخل البريد الإلكتروني وكلمة مرور لا تقل عن ٨ أحرف.');return}
-  cloudStatus('جارٍ إنشاء الحساب...');
-  const {data,error}=await cloudClient.auth.signUp({email,password});
-  if(error){cloudStatus('تعذر إنشاء الحساب: '+error.message);return}
-  if(data.session){cloudUser=data.user}
-  else cloudStatus('تم إرسال طلب التسجيل. افتح رسالة التأكيد في بريدك الإلكتروني، ثم ارجع للتطبيق وسجّل الدخول. لم تُنشأ الشركة حتى يتم تأكيد الحساب.');
- };
- window.cloudSignIn=async function(){
-  if(!cloudClient){cloudStatus('الاتصال السحابي غير جاهز. تحقق من الإنترنت.');return}
-  const email=(document.getElementById('cloudEmail').value||'').trim(),password=document.getElementById('cloudPassword').value||'';
-  if(!email||!password){cloudStatus('أدخل البريد الإلكتروني وكلمة المرور.');return}
-  cloudStatus('جارٍ تسجيل الدخول...');
-  const {data,error}=await cloudClient.auth.signInWithPassword({email,password});
-  if(error){cloudStatus('تعذر تسجيل الدخول: '+error.message);return}
-  cloudUser=data.user;
- };
- function egyptianPhone(){
-  let raw=(document.getElementById('cloudPhone')?.value||'').replace(/[\s()-]/g,'');
-  if(raw.startsWith('+20'))raw=raw.slice(3);
-  else if(raw.startsWith('0020'))raw=raw.slice(4);
-  else if(raw.startsWith('20')&&raw.length===12)raw=raw.slice(2);
-  raw=raw.replace(/[^0-9]/g,'');
-  if(/^0?1[0125][0-9]{8}$/.test(raw)){
-   if(raw.startsWith('0'))raw=raw.slice(1);
-   return '+20'+raw;
-  }
-  return null;
- }
- window.cloudLinkOwnerPhone=async function(){
-  if(!cloudClient||!cloudUser)return cloudStatus('سجّل دخول صاحب العمل بتأكيد البريد أولًا.');
-  if(window.cloudLoginMode!=='owner')return cloudStatus('هذه الخطوة مخصصة لصاحب العمل.');
-  const phone=egyptianPhone();
-  if(!phone)return cloudStatus('اكتب رقم الهاتف المصري المحلي مثل 01227809040 دون مفتاح الدولة.');
-  cloudStatus('جارٍ إرسال رمز تأكيد إلى رقم صاحب العمل...');
-  const {error}=await cloudClient.auth.updateUser({phone});
-  if(error)return cloudStatus('تعذر إرسال رمز تأكيد الهاتف: '+error.message);
-  cloudStatus('تم طلب رمز التأكيد للهاتف المحلي الذي أدخلته. أدخل رمز SMS المكوّن من 6 أرقام.');
- };
- window.cloudVerifyOwnerPhone=async function(){
-  if(!cloudClient||!cloudUser)return cloudStatus('سجّل دخول صاحب العمل بتأكيد البريد أولًا.');
-  if(window.cloudLoginMode!=='owner')return cloudStatus('هذه الخطوة مخصصة لصاحب العمل.');
-  const phone=egyptianPhone(),token=(document.getElementById('cloudPhoneOtp')?.value||'').replace(/\D/g,'');
-  if(!phone||!/^\d{6}$/.test(token))return cloudStatus('أدخل رقم الهاتف المصري المحلي ورمز SMS المكوّن من 6 أرقام.');
-  cloudStatus('جارٍ تأكيد هاتف صاحب العمل...');
-  const {error}=await cloudClient.auth.verifyOtp({phone,token,type:'phone_change'});
-  if(error)return cloudStatus('فشل تأكيد هاتف صاحب العمل: '+error.message);
-  const {data,error:refreshError}=await cloudClient.auth.refreshSession();
-  if(refreshError)return cloudStatus('تم تأكيد الهاتف لكن تعذر تحديث الجلسة: '+refreshError.message);
-  cloudUser=data.user||cloudUser;
-  cloudStatus('تم تأكيد هاتف صاحب العمل وربطه بحساب البريد نفسه.');
- };
- window.cloudSendPhoneOtp=async function(){
-  if(!cloudClient){cloudStatus('الاتصال السحابي غير جاهز. تحقق من الإنترنت.');return}
-  const phone=egyptianPhone();
-  if(!phone){cloudStatus('أدخل رقم هاتف مصري صحيحًا: 01xxxxxxxxx.');return}
-  cloudStatus('جارٍ إرسال رمز التأكيد إلى رقم الهاتف المصري الذي أدخلته...');
-  const {error}=await cloudClient.auth.signInWithOtp({phone,options:{shouldCreateUser:true,data:{contact_email:(document.getElementById('cloudEmail')?.value||'').trim()}}});
-  if(error){cloudStatus('تعذر إرسال الرمز. تحقق من تفعيل SMS وإعداد مزوّد الرسائل في الخادم: '+error.message);return}
-  cloudStatus('تم طلب إرسال رمز SMS إلى الرقم المصري الذي أدخلته. أدخل الرمز المكوّن من 6 أرقام لتأكيد الدخول.');
- };
- window.cloudVerifyPhoneOtp=async function(){
-  if(!cloudClient){cloudStatus('الاتصال السحابي غير جاهز.');return}
-  const phone=egyptianPhone(),token=(document.getElementById('cloudPhoneOtp')?.value||'').replace(/\D/g,'');
-  if(!phone||!/^\d{6}$/.test(token)){cloudStatus('تحقق من رقم الهاتف وأدخل رمز التأكيد المكوّن من 6 أرقام.');return}
-  cloudStatus('جارٍ التحقق من رمز الهاتف...');
-  const {data,error}=await cloudClient.auth.verifyOtp({phone,token,type:'sms'});
-  if(error){cloudStatus('فشل تأكيد الهاتف: '+error.message);return}
-  cloudUser=data.user||data.session?.user||null;
-  if(cloudUser){
-   const {data:linked,error:linkError}=await cloudClient.functions.invoke('hawary-member-access',{body:{action:'claim'}});
-   if(linkError||linked?.error){cloudStatus(linked?.error==='no_active_invite_for_verified_phone'?'تم تأكيد الهاتف، لكن لا توجد دعوة نشطة لهذا الرقم. اطلب من صاحب العمل ربطه أولًا.':'تعذر إكمال ربط الموظف: '+(linked?.error||linkError?.message||'خطأ'));return}
-   await cloudLoadMembership();
-  }
- };
- window.cloudEmployeeLogin=async function(){
-  if(!cloudClient)return cloudStatus('الاتصال السحابي غير جاهز.');
-  const phone=(document.getElementById('cloudPhone').value||'').trim();
-  const code=(document.getElementById('cloudEmployeeCode').value||'').trim();
-  if(!phone||!code)return cloudStatus('أدخل رقم الهاتف والكود الوظيفي.');
-  cloudStatus('جارٍ التحقق من بيانات العامل...');
-  const {data,error}=await cloudClient.functions.invoke('hawary-member-access',{body:{action:'employee_login',phone,code}});
-  if(error||data?.error){
-   const e=data?.error;
-   return cloudStatus(e==='account_disabled'?'هذا الحساب موقوف من صاحب العمل.':e==='too_many_attempts'?'تم إيقاف المحاولة مؤقتًا لكثرة المحاولات. حاول بعد 15 دقيقة.':e==='invalid_credentials'?'رقم الهاتف أو الكود الوظيفي غير صحيح، أو العامل غير مسجل بالسحابة.':'تعذر تسجيل الدخول: '+(e||error?.message||'خطأ في الاتصال'));
-  }
-  const {data:login,error:loginError}=await cloudClient.auth.verifyOtp({token_hash:data.token_hash,type:'magiclink'});
-  if(loginError)return cloudStatus('تم التحقق من الكود لكن تعذر فتح الجلسة. حاول مرة أخرى.');
-  cloudUser=login.user||login.session?.user||null;
-  await cloudLoadMembership();
- };
- window.cloudSignOut=async function(){
-  if(!cloudClient)return;
-  const {error}=await cloudClient.auth.signOut();
-  if(error){cloudStatus('تعذر تسجيل الخروج: '+error.message);return}
-  cloudUser=null;cloudRole=null;cloudCompanyId=null;document.body.classList.remove('cloud-supervisor');
-  cloudStatus('تم تسجيل الخروج. البيانات المحلية لم تتغير.');
- };
- window.getHawaryCloudStatus=()=>({connected:!!cloudUser,role:cloudRole,companyId:cloudCompanyId,email:cloudUser?.email||null});
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initCloud);else initCloud();
-})();
-</script>
+}</script><script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
 </html>
