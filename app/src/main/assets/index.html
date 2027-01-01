@@ -182,4 +182,72 @@ async function downloadSheet(targetId,fileName){
   const url=canvas.toDataURL('image/png'),outName=fileName+'_'+($('ws').value||new Date().toISOString().slice(0,10))+'.png';if(window.AndroidBridge?.saveBase64File){window.AndroidBridge.saveBase64File(outName,url);return}const a=document.createElement('a');a.href=url;a.download=outName;document.body.appendChild(a);a.click();a.remove();
   alert('بدأ تنزيل الصورة. تحقق من مجلد التنزيلات.');
  }catch(e){alert('تعذر إنشاء الصورة. حاول مرة أخرى بعد قليل.')}
-}</script><script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script></html>
+}</script><script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js">
+/* Arabic month chooser: readable month names with their numeric month values. */
+(function installAlHawaryArabicMonthGrid(){
+  const monthNames=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  const style=document.createElement('style');
+  style.id='alhawary-arabic-month-grid-style';
+  style.textContent=`
+    .month-picker-trigger{display:inline-flex!important;width:auto!important;min-width:112px;margin:6px 4px 6px 0;padding:8px 12px!important;font-size:14px}
+    .alhawary-month-overlay{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.58);display:flex;align-items:center;justify-content:center;padding:16px;direction:rtl}
+    .alhawary-month-panel{width:min(100%,420px);background:var(--panel,#fff);color:var(--text,#222);border-radius:16px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.28)}
+    .alhawary-month-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+    .alhawary-month-head button{min-width:42px}
+    .alhawary-month-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+    .alhawary-month-grid button{min-height:54px;border:1px solid #b9c2cf;border-radius:10px;background:#f4f6f9;color:#172033;font-weight:700;font-size:15px}
+    .alhawary-month-grid button:active{background:#dce8f8}
+    .alhawary-month-foot{display:flex;justify-content:flex-end;margin-top:14px}
+  `;
+  document.head.appendChild(style);
+  let overlay=null, activeInput=null, chosenYear=(new Date()).getFullYear();
+  function close(){if(overlay){overlay.remove();overlay=null;}activeInput=null;}
+  function open(input){
+    close(); activeInput=input;
+    const existing=input.value?input.value.split('-'):null;
+    chosenYear=existing&&Number(existing[0])?Number(existing[0]):(new Date()).getFullYear();
+    overlay=document.createElement('div'); overlay.className='alhawary-month-overlay'; overlay.id='alhawary-arabic-month-grid';
+    const panel=document.createElement('div'); panel.className='alhawary-month-panel';
+    const head=document.createElement('div'); head.className='alhawary-month-head';
+    const prev=document.createElement('button'); prev.type='button'; prev.className='alt'; prev.textContent='‹';
+    const year=document.createElement('strong'); year.textContent='اختر الشهر — '+chosenYear;
+    const next=document.createElement('button'); next.type='button'; next.className='alt'; next.textContent='›';
+    prev.addEventListener('click',()=>{chosenYear--;year.textContent='اختر الشهر — '+chosenYear;});
+    next.addEventListener('click',()=>{chosenYear++;year.textContent='اختر الشهر — '+chosenYear;});
+    head.append(prev,year,next);
+    const grid=document.createElement('div'); grid.className='alhawary-month-grid';
+    monthNames.forEach((name,index)=>{
+      const b=document.createElement('button'); b.type='button'; b.textContent=name+' '+(index+1);
+      b.addEventListener('click',()=>{
+        if(!activeInput)return;
+        const parts=activeInput.value?activeInput.value.split('-'):[String(chosenYear),String(index+1).padStart(2,'0'),'01'];
+        const day=Math.max(1,Number(parts[2])||1);
+        const lastDay=new Date(chosenYear,index+1,0).getDate();
+        activeInput.value=chosenYear+'-'+String(index+1).padStart(2,'0')+'-'+String(Math.min(day,lastDay)).padStart(2,'0');
+        activeInput.dispatchEvent(new Event('input',{bubbles:true}));
+        activeInput.dispatchEvent(new Event('change',{bubbles:true}));
+        close();
+      });
+      grid.appendChild(b);
+    });
+    const foot=document.createElement('div'); foot.className='alhawary-month-foot';
+    const cancel=document.createElement('button'); cancel.type='button'; cancel.className='alt'; cancel.textContent='إغلاق'; cancel.addEventListener('click',close); foot.appendChild(cancel);
+    panel.append(head,grid,foot); overlay.appendChild(panel);
+    overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
+    document.addEventListener('keydown',function esc(e){if(e.key==='Escape'){close();document.removeEventListener('keydown',esc);}});
+    document.body.appendChild(overlay);
+  }
+  function enhance(root){
+    (root||document).querySelectorAll('input[type="date"]').forEach(input=>{
+      if(input.dataset.arabicMonthButton==='1')return;
+      input.dataset.arabicMonthButton='1';
+      const button=document.createElement('button');button.type='button';button.className='alt month-picker-trigger';button.textContent='اختيار الشهر بالاسم';
+      button.addEventListener('click',()=>open(input));
+      input.insertAdjacentElement('afterend',button);
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>enhance(document));else enhance(document);
+  const observer=new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1)enhance(n);})));
+  observer.observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script></html>
