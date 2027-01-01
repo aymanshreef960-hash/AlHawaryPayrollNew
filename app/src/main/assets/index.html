@@ -139,10 +139,21 @@ function printSheetPDF(targetId,title){
  const target=$(targetId);
  if(!target){alert('لم يتم العثور على كشف الحضور');return}
  if(targetId==='attendanceCards'&&!db.workers.length){alert('لا يوجد عمال في الكشف');return}
+ // Always export every registered worker, even when the on-screen attendance search is filtering the list.
+ const search=$('attendanceSearch'),savedQuery=search?.value||'';
+ let sheetHtml=target.outerHTML;
+ if(targetId==='attendanceCards'&&search&&savedQuery.trim()){
+  search.value='';
+  drawWeek();
+  sheetHtml=target.outerHTML;
+  search.value=savedQuery;
+  drawWeek();
+ }
  const win=window.open('','_blank');
  if(!win){alert('اسمح بفتح نافذة الطباعة لإنشاء ملف PDF');return}
  const dateLine='الأسبوع: '+($('ws').value||'غير محدد')+' إلى '+($('we').value||'');
- win.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title><style>body{font-family:Tahoma,Arial,sans-serif;color:#183044;margin:12mm}h2{text-align:center;color:#123b5d;margin:0 0 8px}.meta{text-align:center;margin-bottom:16px;color:#526675}.attendance-list{display:block!important}.worker-att-card{border:1px solid #bfcbd3;border-radius:9px;padding:10px;margin:0 0 10px;break-inside:avoid;page-break-inside:avoid;background:#fff}.worker-att-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}.worker-att-head strong{font-size:15px}.days-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.day-tile{border:1px solid #ccd6dd;border-radius:6px;padding:5px;text-align:center;font-size:10px;min-width:0}.day-tile button{font:inherit}.attendance-search,.note,.sheet-download-actions,button{display:none!important}.worker-att-card *{visibility:visible!important} @page{size:A4 landscape;margin:10mm} @media print{body{margin:0}}</style></head><body><h2>'+title+' — الهواري</h2><div class="meta">'+dateLine+'</div>'+target.outerHTML+'</body></html>');
+ const countLine=targetId==='attendanceCards'?'<div class="meta">إجمالي العمال في الكشف: '+db.workers.length+' عامل</div>':'';
+ win.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title><style>body{font-family:Tahoma,Arial,sans-serif;color:#183044;margin:12mm}h2{text-align:center;color:#123b5d;margin:0 0 8px}.meta{text-align:center;margin-bottom:10px;color:#526675}.attendance-list{display:block!important}.worker-att-card{border:1px solid #bfcbd3;border-radius:9px;padding:10px;margin:0 0 10px;break-inside:avoid;page-break-inside:avoid;background:#fff}.worker-att-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}.worker-att-head strong{font-size:15px}.days-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.day-tile{border:1px solid #ccd6dd;border-radius:6px;padding:5px;text-align:center;font-size:10px;min-width:0}.day-tile button{font:inherit}.attendance-search,.note,.sheet-download-actions,button{display:none!important}.worker-att-card *{visibility:visible!important} @page{size:A4 landscape;margin:10mm} @media print{body{margin:0}thead{display:table-header-group}}</style></head><body><h2>'+title+' — الهواري</h2><div class="meta">'+dateLine+'</div>'+countLine+sheetHtml+'</body></html>');
  win.document.close();win.focus();setTimeout(()=>{win.print()},500);
 }
 async function downloadSheet(targetId,fileName){
