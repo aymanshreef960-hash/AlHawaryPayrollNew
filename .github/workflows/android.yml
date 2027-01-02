@@ -34,8 +34,11 @@ jobs:
           python3 - <<'PY'
           import re
           html = open('app/src/main/assets/index.html', encoding='utf-8').read()
-          scripts = re.findall(r'<script>(.*?)</script>', html, re.S)
+          scripts = re.findall(r'<script(?![^>]*\\bsrc=)[^>]*>(.*?)</script>', html, re.S)
           assert scripts, 'No inline application script found'
+          assert 'function installAlHawaryArabicMonthGrid()' in html, 'Arabic month picker script missing'
+          assert '<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>' in html, 'html2canvas external script tag is not closed'
+          assert '<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js">\\n/* Arabic month chooser' not in html, 'Month picker must not be embedded in an external script tag'
           open('/tmp/alhawary-app.js', 'w', encoding='utf-8').write('\n'.join(scripts))
           PY
           node --check /tmp/alhawary-app.js
