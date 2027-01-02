@@ -182,7 +182,8 @@ async function downloadSheet(targetId,fileName){
   const url=canvas.toDataURL('image/png'),outName=fileName+'_'+($('ws').value||new Date().toISOString().slice(0,10))+'.png';if(window.AndroidBridge?.saveBase64File){window.AndroidBridge.saveBase64File(outName,url);return}const a=document.createElement('a');a.href=url;a.download=outName;document.body.appendChild(a);a.click();a.remove();
   alert('بدأ تنزيل الصورة. تحقق من مجلد التنزيلات.');
  }catch(e){alert('تعذر إنشاء الصورة. حاول مرة أخرى بعد قليل.')}
-}</script><script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js">
+}</script><script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
 /* Arabic month chooser: readable month names with their numeric month values. */
 (function installAlHawaryArabicMonthGrid(){
   const monthNames=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
